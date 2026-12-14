@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Routinen</title>
+<meta name="claude:search" content="Eine Routinen- und Gewohnheits-App für das Handy. Man legt eigene tägliche Ziele mit selbst gewählten Einheiten an, etwa Seiten, Minuten oder Tage, und hakt den Fortschritt jeden Tag ab. Sie zeigt Fortschrittsbalken, Serien und eine Wochenübersicht, ähnlich einem Habit-Tracker.">
+<meta name="theme-color" content="#0d4a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Routinen">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--brand:#0d4a3a;--brand2:#13644f;
+--bg:light-dark(#f4f6f3,#0c1512);--card:light-dark(#ffffff,#15221d);--ink:light-dark(#122019,#e9f1ec);
+--mute:light-dark(#5d6d65,#93a59b);--line:light-dark(#e2e8e4,#24352e);--track:light-dark(#e7ece9,#22332c);
+--accent:#ff6f59;--done:#2fb37a;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:640px;margin:0 auto;padding-bottom:calc(96px + var(--safe-b))}
+
+/* header */
+header{background:var(--brand);color:#fff;padding:calc(18px + var(--safe-t)) 20px 26px;border-radius:0 0 28px 28px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daynav button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:22px;display:grid;place-items:center}
+.daynav button:disabled{opacity:.3}
+.daylabel{text-align:center}
+.daylabel h1{font-size:30px}
+.daylabel small{opacity:.75;font-size:14px}
+.ring{display:flex;align-items:center;gap:18px;margin-top:20px}
+.ring svg{flex:none}
+.ring b{font-family:Outfit,sans-serif;font-size:22px;display:block}
+.ring span{opacity:.8;font-size:14px}
+
+/* list */
+main{padding:18px 16px}
+.list{display:grid;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line);display:grid;gap:12px;transition:opacity .2s}
+.card.off{opacity:.55}
+.top{display:flex;align-items:center;gap:12px}
+.dot{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;font-family:Outfit,sans-serif;font-weight:700;font-size:18px}
+.title{flex:1}
+.title h3{font-size:18px}
+.title small{color:var(--mute);font-size:13px}
+.streak{font-size:13px;color:var(--mute);white-space:nowrap}
+.streak b{color:var(--accent)}
+.bar{height:10px;border-radius:9px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .3s}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.amt{flex:1;font-size:15px;color:var(--mute)}
+.amt b{font-family:Outfit,sans-serif;font-size:22px;color:var(--ink)}
+.amt input{width:72px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.btn{height:44px;min-width:44px;padding:0 14px;border-radius:14px;background:var(--track);font-weight:600}
+.btn.main{background:var(--brand2);color:#fff}
+.btn.ok{background:var(--done);color:#fff}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.sec{font-size:14px;color:var(--mute);margin:22px 4px 10px;font-weight:600}
+
+/* tabbar */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + var(--safe-b));z-index:5}
+nav .in{display:flex;max-width:640px;width:100%;justify-content:space-around;align-items:center}
+nav button{flex:1;height:52px;display:grid;place-items:center;font-size:12px;color:var(--mute);gap:2px;font-weight:500}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--brand2)}
+:root[data-theme=dark] nav button.on{color:var(--done)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:var(--done)}}
+nav .fab{flex:none;width:56px;height:56px;border-radius:18px;background:var(--accent);color:#fff;font-size:30px;margin:-22px 10px 0;box-shadow:0 6px 18px rgba(255,111,89,.4)}
+
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10;align-items:flex-end;justify-content:center}
+.veil.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + var(--safe-b));display:grid;gap:16px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:24px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
+.field{height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:38px;padding:0 14px;border-radius:19px;background:var(--track);font-size:14px;font-weight:500}
+.chip.on{background:var(--brand2);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{height:44px;border-radius:12px;background:var(--track);font-weight:600;font-size:14px}
+.days button.on{background:var(--brand2);color:#fff}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:36px;height:36px;border-radius:50%}
+.colors button.on{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.danger{color:var(--accent);font-weight:600;height:44px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+
+/* onboarding */
+.ob{min-height:100vh;display:flex;flex-direction:column}
+.ob .hero{background:var(--brand);color:#fff;padding:calc(40px + var(--safe-t)) 24px 34px;border-radius:0 0 32px 32px}
+.ob .hero h1{font-size:40px;margin-bottom:10px}
+.ob .hero p{margin:0;opacity:.85;max-width:30em}
+.ob .body{padding:20px 16px calc(30px + var(--safe-b));display:grid;gap:14px}
+.tpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tpl button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:grid;gap:2px}
+.tpl button b{font-family:Outfit,sans-serif;font-size:17px}
+.tpl button span{font-size:13px;color:var(--mute)}
+.picked{display:grid;gap:8px}
+.pick{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.pick .title small{display:block}
+.big{height:54px;border-radius:16px;background:var(--brand2);color:#fff;font-weight:600;font-size:17px;width:100%}
+.big.alt{background:var(--track);color:var(--ink)}
+.big:disabled{opacity:.4}
+
+/* stats */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.week div{display:grid;gap:4px;justify-items:center;font-size:11px;color:var(--mute)}
+.week i{width:100%;aspect-ratio:1;border-radius:8px;background:var(--track);display:block}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.kpi b{font-family:Outfit,sans-serif;font-size:26px;display:block}
+.kpi span{font-size:12px;color:var(--mute)}
+textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:10px;font:13px/1.4 ui-monospace,monospace;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const KEY='routinen-v1';
+const COLORS=['#13644f','#2f7dd1','#ff6f59','#8a5cd6','#e0a10b','#d6457a','#3a9e9a','#5b6b63'];
+const UNITS=['Seiten','Minuten','Tage','Mal','Stunden','Kapitel','Verse','Liter','Schritte'];
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const TEMPLATES=[
+ {name:'Koran lesen',unit:'Seiten',goal:5,color:'#13644f'},
+ {name:'Buch lesen',unit:'Seiten',goal:10,color:'#2f7dd1'},
+ {name:'Fasten',unit:'Tage',goal:1,days:[0,3],color:'#e0a10b'},
+ {name:'Tahajjud',unit:'Mal',goal:1,color:'#8a5cd6'},
+ {name:'Audio / Vortrag',unit:'Minuten',goal:20,color:'#3a9e9a'},
+ {name:'Dhikr',unit:'Mal',goal:100,color:'#d6457a'},
+ {name:'Uni lernen',unit:'Stunden',goal:2,days:[0,1,2,3,4],color:'#ff6f59'},
+ {name:'Sport',unit:'Minuten',goal:30,color:'#5b6b63'}
+];
+
+let S=load();
+let view='today', day=todayKey(), obDraft=[];
+
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.routines)return s}catch(e){}
+  return {routines:[],log:{},onboarded:false};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function keyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function todayKey(){return keyOf(new Date())}
+function parseKey(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function shift(k,n){const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)}
+function wd(k){return (parseKey(k).getDay()+6)%7} // Mo=0
+function due(r,k){return r.days.includes(wd(k))}
+function amount(r,k){return (S.log[k]&&S.log[k][r.id])||0}
+function setAmount(r,k,v){
+  v=Math.max(0,Math.round(v*100)/100);
+  S.log[k]=S.log[k]||{};
+  if(v)S.log[k][r.id]=v;else delete S.log[k][r.id];
+  save();
+}
+function done(r,k){return amount(r,k)>=r.goal}
+function fmt(n){return String(n).replace('.',',')}
+const SING={Tage:'Tag',Seiten:'Seite',Minuten:'Minute',Stunden:'Stunde',Kapitel:'Kapitel',Verse:'Vers',Schritte:'Schritt'};
+function un(u,n){return n==1&&SING[u]?SING[u]:u}
+function streak(r){
+  let k=todayKey(),n=0,guard=0;
+  if(!done(r,k))k=shift(k,-1);
+  while(guard++<3650){
+    if(r.created&&k<r.created)break;
+    if(due(r,k)){if(done(r,k))n++;else break}
+    k=shift(k,-1);
+  }
+  return n;
+}
+function dayLabel(k){
+  const t=todayKey();
+  if(k===t)return 'Heute';
+  if(k===shift(t,-1))return 'Gestern';
+  return parseKey(k).toLocaleDateString('de-DE',{weekday:'long'});
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
+
+const root=document.getElementById('root');
+
+function render(){
+  if(!S.onboarded)return renderOnboarding();
+  root.innerHTML='<div class="app">'+(view==='today'?todayView():view==='stats'?statsView():manageView())+'</div>'+tabbar();
+}
+
+/* ---------- Onboarding ---------- */
+function renderOnboarding(){
+  root.innerHTML=`<div class="ob">
+   <div class="hero"><h1>Deine Routinen</h1><p>Was möchtest du jeden Tag schaffen? Wähle eine Vorlage oder lege etwas ganz Eigenes an – Name, Einheit und Tagesziel bestimmst du selbst.</p></div>
+   <div class="body">
+    <div class="sec" style="margin-top:4px">Vorlagen (antippen zum Anpassen)</div>
+    <div class="tpl">${TEMPLATES.map((t,i)=>`<button data-tpl="${i}"><b>${esc(t.name)}</b><span>${fmt(t.goal)} ${esc(un(t.unit,t.goal))} ${t.days?'· '+t.days.map(d=>WD[d]).join(', '):'täglich'}</span></button>`).join('')}</div>
+    <button class="big alt" data-act="ob-custom">+ Eigene Routine anlegen</button>
+    ${obDraft.length?`<div class="sec">Deine Auswahl (${obDraft.length})</div><div class="picked">${obDraft.map((r,i)=>`<div class="pick"><div class="dot" style="background:${r.color}">${esc(r.name[0]||'?')}</div><div class="title"><h3>${esc(r.name)}</h3><small>${fmt(r.goal)} ${esc(un(r.unit,r.goal))} · ${daysText(r.days)}</small></div><button class="btn" data-obedit="${i}" aria-label="Bearbeiten">✎</button><button class="btn" data-obdel="${i}" aria-label="Entfernen">✕</button></div>`).join('')}</div>`:''}
+    <button class="big" data-act="ob-finish" ${obDraft.length?'':'disabled'}>Los geht's</button>
+    <p class="hint" style="text-align:center">Du kannst später jederzeit Routinen hinzufügen, ändern oder löschen.</p>
+   </div></div>`;
+}
+function daysText(d){return d.length===7?'täglich':d.length===0?'nie':d.map(x=>WD[x]).join(', ')}
+
+/* ---------- Today ---------- */
+function todayView(){
+  const t=todayKey();
+  const list=S.routines.filter(r=>due(r,day));
+  const rest=S.routines.filter(r=>!due(r,day));
+  const n=list.filter(r=>done(r,day)).length, tot=list.length;
+  const p=tot?n/tot:0, C=2*Math.PI*30;
+  const date=parseKey(day).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+  return `<header>
+    <div class="daynav"><button data-act="prev" aria-label="Vorheriger Tag">‹</button>
+    <div class="daylabel"><h1>${dayLabel(day)}</h1><small>${date}</small></div>
+    <button data-act="next" aria-label="Nächster Tag" ${day>=t?'disabled':''}>›</button></div>
+    <div class="ring"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="38" cy="38" r="30" fill="none" stroke="${p===1?'#7ee0ad':'#ff8f7d'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" fill="#fff" font-size="17" font-family="Outfit,sans-serif" font-weight="700">${Math.round(p*100)}%</text></svg>
+    <div><b>${tot?(n===tot?'Alles geschafft!':`${n} von ${tot} erledigt`):'Heute frei'}</b><span>${tot?(n===tot?'Möge es angenommen werden.':'Bleib dran – Schritt für Schritt.'):'Für diesen Tag ist nichts geplant.'}</span></div></div>
+  </header>
+  <main>
+   ${S.routines.length?'':`<div class="empty">Noch keine Routinen.<br>Tippe auf <b>+</b>, um eine anzulegen.</div>`}
+   <div class="list">${list.map(card).join('')}</div>
+   ${rest.length?`<div class="sec">Heute nicht geplant</div><div class="list">${rest.map(card).join('')}</div>`:''}
+  </main>`;
+}
+function card(r){
+  const a=amount(r,day), ok=a>=r.goal, pct=Math.min(100,a/r.goal*100), off=!due(r,day);
+  const step=r.goal>=20?Math.max(1,Math.round(r.goal/10)):1;
+  const s=streak(r);
+  const controls=r.goal===1
+    ?`<div class="amt">${ok?'<b>Erledigt</b>':'Noch offen'}</div><button class="btn ${ok?'':'ok'}" data-toggle="${r.id}">${ok?'Rückgängig':'✓ Erledigt'}</button>`
+    :`<div class="amt"><b data-edit="${r.id}" role="button" tabindex="0" title="Antippen zum Eintippen">${fmt(a)}</b> / ${fmt(r.goal)} ${esc(r.unit)}</div>
+      <button class="btn" data-add="${r.id}" data-n="-${step}" aria-label="Minus ${step}">−</button>
+      <button class="btn" data-add="${r.id}" data-n="${step}">+${step}</button>
+      ${ok?'':`<button class="btn ok" data-fill="${r.id}" aria-label="Ziel erreicht">✓</button>`}`;
+  return `<div class="card ${off?'off':''}">
+   <div class="top"><div class="dot" style="background:${r.color}">${ok?'✓':esc(r.name[0]||'?')}</div>
+    <div class="title"><h3>${esc(r.name)}</h3><small>Ziel: ${fmt(r.goal)} ${esc(un(r.unit,r.goal))} · ${daysText(r.days)}</small></div>
+    ${s?`<div class="streak"><b>${s}</b> in Folge</div>`:''}</div>
+   <div class="bar"><i style="width:${pct}%;background:${ok?'var(--done)':r.color}"></i></div>
+   <div class="ctrl">${controls}</div></div>`;
+}
+
+/* ---------- Stats ---------- */
+function statsView(){
+  const t=todayKey();
+  const keys=[...Array(7)].map((_,i)=>shift(t,i-6));
+  let total=0,hit=0;
+  for(let i=0;i<30;i++){const k=shift(t,-i);for(const r of S.routines){if(r.created&&k<r.created)continue;if(due(r,k)){total++;if(done(r,k))hit++}}}
+  const best=Math.max(0,...S.routines.map(streak));
+  const allDays=Object.keys(S.log).filter(k=>Object.keys(S.log[k]).length).length;
+  return `<header><h1 style="font-size:32px">Überblick</h1><small style="opacity:.75">Letzte 7 Tage und deine Serien</small></header>
+  <main>
+   <div class="kpi"><div><b>${total?Math.round(hit/total*100):0}%</b><span>erfüllt (30 Tage)</span></div><div><b>${best}</b><span>längste aktuelle Serie</span></div><div><b>${allDays}</b><span>aktive Tage</span></div></div>
+   <div class="sec">Pro Routine</div>
+   <div class="list">${S.routines.map(r=>{
+     let sum=0;keys.forEach(k=>sum+=amount(r,k));
+     return `<div class="card"><div class="top"><div class="dot" style="background:${r.color}">${esc(r.name[0]||'?')}</div><div class="title"><h3>${esc(r.name)}</h3><small>${fmt(Math.round(sum*100)/100)} ${esc(r.unit)} in 7 Tagen</small></div><div class="streak"><b>${streak(r)}</b> in Folge</div></div>
+     <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/r.goal),d=due(r,k);return `<div><i style="background:${a?`color-mix(in srgb, ${r.color} ${Math.round(25+p*75)}%, transparent)`:'var(--track)'};${d?'':'opacity:.35'}" title="${k}: ${fmt(a)} ${esc(r.unit)}"></i>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||'<div class="empty">Noch keine Daten.</div>'}</div>
+  </main>`;
+}
+
+/* ---------- Manage ---------- */
+function manageView(){
+  return `<header><h1 style="font-size:32px">Routinen</h1><small style="opacity:.75">Hinzufügen, ändern, löschen</small></header>
+  <main>
+   <div class="list">${S.routines.map((r,i)=>`<div class="card"><div class="top"><div class="dot" style="background:${r.color}">${esc(r.name[0]||'?')}</div><div class="title"><h3>${esc(r.name)}</h3><small>${fmt(r.goal)} ${esc(un(r.unit,r.goal))} · ${daysText(r.days)}</small></div>
+     <button class="btn" data-up="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="btn" data-edit-r="${r.id}" aria-label="Ändern">✎</button><button class="btn" data-del-r="${r.id}" aria-label="Löschen">✕</button></div></div>`).join('')||'<div class="empty">Noch keine Routinen.</div>'}</div>
+   <button class="big" style="margin-top:16px" data-act="new">+ Neue Routine</button>
+   <div class="sec">Datensicherung</div>
+   <div class="card"><p class="hint">Deine Daten liegen nur auf diesem Gerät. Kopiere die Sicherung, um sie auf ein anderes Handy zu übertragen.</p>
+    <div class="row"><button class="btn" data-act="export">Sicherung kopieren</button><button class="btn" data-act="import">Sicherung einfügen</button></div></div>
+   <div class="sec">Gefahrenzone</div>
+   <button class="danger" data-act="reset">Alles zurücksetzen</button>
+  </main>`;
+}
+
+function tabbar(){
+  const ic={today:'<path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+   stats:'<path d="M5 20V11M12 20V4M19 20v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+   manage:'<path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'};
+  const b=(v,l)=>`<button class="${view===v?'on':''}" data-view="${v}"><svg viewBox="0 0 24 24">${ic[v]}</svg>${l}</button>`;
+  return `<nav><div class="in">${b('today','Heute')}<button class="fab" data-act="new" aria-label="Neue Routine">+</button>${b('stats','Überblick')}${b('manage','Routinen')}</div></nav>`;
+}
+
+/* ---------- Sheet: add/edit ---------- */
+const veil=document.getElementById('veil'), sheet=document.getElementById('sheet');
+let form=null, formCb=null;
+function openForm(r,cb,canDelete){
+  form={name:'',unit:'Seiten',goal:1,days:[0,1,2,3,4,5,6],color:COLORS[S.routines.length%COLORS.length],...r};
+  form.days=[...form.days];formCb=cb;
+  sheet.innerHTML=`<h2>${r&&r.id?'Routine ändern':'Neue Routine'}</h2>
+   <label>Was möchtest du machen?<input class="field" id="f-name" placeholder="z. B. Koran lesen, Fasten, Uni …" value="${esc(form.name)}" maxlength="40"></label>
+   <label>Einheit (frei wählbar)<input class="field" id="f-unit" placeholder="z. B. Seiten" value="${esc(form.unit)}" maxlength="20"></label>
+   <div class="chips" id="f-units">${UNITS.map(u=>`<button type="button" class="chip ${u===form.unit?'on':''}" data-unit="${u}">${u}</button>`).join('')}</div>
+   <label>Tagesziel<input class="field" id="f-goal" type="number" inputmode="decimal" min="0.1" step="any" value="${form.goal}"></label>
+   <div><label style="margin-bottom:6px">An welchen Tagen?</label><div class="days" id="f-days">${WD.map((d,i)=>`<button type="button" data-day="${i}" class="${form.days.includes(i)?'on':''}">${d}</button>`).join('')}</div>
+    <div class="chips" style="margin-top:8px"><button type="button" class="chip" data-preset="all">Täglich</button><button type="button" class="chip" data-preset="wk">Mo–Fr</button><button type="button" class="chip" data-preset="mt">Mo + Do</button></div></div>
+   <div><label style="margin-bottom:6px">Farbe</label><div class="colors" id="f-colors">${COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" class="${c===form.color?'on':''}" aria-label="Farbe ${c}"></button>`).join('')}</div></div>
+   <p class="hint" id="f-err" style="color:var(--accent)"></p>
+   <div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" data-act="save">Speichern</button></div>
+   ${canDelete?'<button class="danger" data-act="del">Routine löschen</button>':''}`;
+  veil.classList.add('show');
+  setTimeout(()=>{if(form&&!form.name)document.getElementById('f-name').focus()},250);
+}
+function closeSheet(){veil.classList.remove('show');form=null}
+function readForm(){
+  form.name=document.getElementById('f-name').value.trim();
+  form.unit=document.getElementById('f-unit').value.trim()||'Mal';
+  form.goal=parseFloat(String(document.getElementById('f-goal').value).replace(',','.'));
+}
+
+function confirmBox(text,yes,cb){
+  sheet.innerHTML=`<h2>${esc(text)}</h2><div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" style="background:var(--accent)" id="c-yes">${esc(yes)}</button></div>`;
+  veil.classList.add('show');
+  document.getElementById('c-yes').onclick=()=>{closeSheet();cb()};
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-edit]');if(!el)return;
+  const d=el.dataset;
+  if(d.view){view=d.view;if(view==='today')day=todayKey();render();scrollTo(0,0);return}
+  if(d.tpl!==undefined){const t=TEMPLATES[d.tpl];openForm({...t,days:t.days||[0,1,2,3,4,5,6]},r=>{obDraft.push(r);render()});return}
+  if(d.obdel!==undefined){obDraft.splice(+d.obdel,1);render();return}
+  if(d.obedit!==undefined){const i=+d.obedit;openForm(obDraft[i],r=>{obDraft[i]=r;render()});return}
+  if(d.unit){document.getElementById('f-unit').value=d.unit;sheet.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(d.day!==undefined){const i=+d.day;form.days=form.days.includes(i)?form.days.filter(x=>x!==i):[...form.days,i].sort();el.classList.toggle('on');return}
+  if(d.preset){form.days={all:[0,1,2,3,4,5,6],wk:[0,1,2,3,4],mt:[0,3]}[d.preset];sheet.querySelectorAll('[data-day]').forEach(b=>b.classList.toggle('on',form.days.includes(+b.dataset.day)));return}
+  if(d.color){form.color=d.color;sheet.querySelectorAll('[data-color]').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(d.add){const r=find(d.add);setAmount(r,day,amount(r,day)+Number(d.n));if(done(r,day)&&amount(r,day)-Number(d.n)<r.goal)toast('Ziel erreicht: '+r.name);render();return}
+  if(d.fill){const r=find(d.fill);setAmount(r,day,r.goal);toast('Ziel erreicht: '+r.name);render();return}
+  if(d.toggle){const r=find(d.toggle);setAmount(r,day,done(r,day)?0:r.goal);render();return}
+  if(d.edit){inlineEdit(el,find(d.edit));return}
+  if(d.up!==undefined){const i=+d.up;[S.routines[i-1],S.routines[i]]=[S.routines[i],S.routines[i-1]];save();render();return}
+  if(d.delR){const r=find(d.delR);confirmBox(`„${r.name}“ löschen?`,'Löschen',()=>{S.routines=S.routines.filter(x=>x.id!==r.id);save();render();toast('Gelöscht')});return}
+  if(d.editR){const r=find(d.editR);openForm(r,nr=>{Object.assign(r,nr);save();render()},true);return}
+  switch(d.act){
+    case 'prev':day=shift(day,-1);render();break;
+    case 'next':if(day<todayKey()){day=shift(day,1);render()}break;
+    case 'new':openForm(null,r=>{S.routines.push(r);save();render();toast('Routine hinzugefügt')});break;
+    case 'ob-custom':openForm(null,r=>{obDraft.push(r);render()});break;
+    case 'ob-finish':S.routines=obDraft;S.onboarded=true;obDraft=[];save();view='today';render();break;
+    case 'close':closeSheet();break;
+    case 'save':{
+      readForm();const err=document.getElementById('f-err');
+      if(!form.name){err.textContent='Bitte gib einen Namen ein.';return}
+      if(!(form.goal>0)){err.textContent='Das Tagesziel muss größer als 0 sein.';return}
+      if(!form.days.length){err.textContent='Wähle mindestens einen Tag.';return}
+      const r={id:form.id||uid(),name:form.name,unit:form.unit,goal:form.goal,days:form.days,color:form.color,created:form.created||todayKey()};
+      const cb=formCb;closeSheet();cb(r);break}
+    case 'del':{const id=form.id,name=form.name;confirmBox(`„${name}“ löschen?`,'Löschen',()=>{S.routines=S.routines.filter(r=>r.id!==id);save();render();toast('Gelöscht')});break}
+    case 'export':exportData();break;
+    case 'import':importData();break;
+    case 'reset':confirmBox('Alle Routinen und Einträge löschen?','Alles löschen',()=>{S={routines:[],log:{},onboarded:false};save();view='today';render()});break;
+  }
+});
+veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&veil.classList.contains('show'))closeSheet();
+  if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.edit)inlineEdit(e.target,find(e.target.dataset.edit));
+});
+function find(id){return S.routines.find(r=>r.id===id)}
+
+function inlineEdit(el,r){
+  const inp=document.createElement('input');inp.type='number';inp.inputMode='decimal';inp.step='any';inp.min='0';inp.value=amount(r,day);
+  el.replaceWith(inp);inp.focus();inp.select();
+  let fin=false;
+  const finish=()=>{if(fin)return;fin=true;const v=parseFloat(String(inp.value).replace(',','.'));if(!isNaN(v))setAmount(r,day,v);render()};
+  inp.addEventListener('blur',finish);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')finish()});
+}
+
+function exportData(){
+  const txt=JSON.stringify(S);
+  sheet.innerHTML=`<h2>Sicherung</h2><p class="hint">Diesen Text kopieren und z. B. in Notizen speichern.</p><textarea id="x-txt" readonly>${esc(txt)}</textarea>
+   <div class="row"><button class="big alt" data-act="close">Schließen</button><button class="big" id="x-copy">Kopieren</button></div>`;
+  veil.classList.add('show');
+  document.getElementById('x-copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(txt);toast('Kopiert')}catch(e){const t=document.getElementById('x-txt');t.focus();t.select();toast('Bitte manuell kopieren')}
+  };
+}
+function importData(){
+  sheet.innerHTML=`<h2>Sicherung einfügen</h2><p class="hint">Füge den kopierten Sicherungstext ein. Deine aktuellen Daten werden ersetzt.</p><textarea id="i-txt" placeholder="Sicherung hier einfügen"></textarea><p class="hint" id="i-err" style="color:var(--accent)"></p>
+   <div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" id="i-go">Wiederherstellen</button></div>`;
+  veil.classList.add('show');
+  document.getElementById('i-go').onclick=()=>{
+    try{const s=JSON.parse(document.getElementById('i-txt').value);if(!Array.isArray(s.routines)||typeof s.log!=='object')throw 0;
+      S={routines:s.routines,log:s.log||{},onboarded:true};save();closeSheet();render();toast('Wiederhergestellt')}
+    catch(e){document.getElementById('i-err').textContent='Das sieht nicht nach einer gültigen Sicherung aus.'}
+  };
+}
+
+// Tag wechselt um Mitternacht, wenn die App offen bleibt
+let lastToday=todayKey();
+setInterval(()=>{const t=todayKey();if(t!==lastToday){if(day===lastToday)day=t;lastToday=t;if(!veil.classList.contains('show'))render()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=todayKey();if(t!==lastToday){if(day===lastToday)day=t;lastToday=t;render()}}});
+
+render();
+
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+}
+</script>
+</body>
+</html>
