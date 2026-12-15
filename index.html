@@ -97,6 +97,7 @@ label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
 .colors button.on{outline:3px solid var(--ink);outline-offset:2px}
 .row{display:flex;gap:10px}
 .row>*{flex:1}
+.row .btn{height:auto;min-height:44px;padding:8px 12px;line-height:1.25}
 .danger{color:var(--accent);font-weight:600;height:44px}
 .hint{font-size:13px;color:var(--mute);margin:0}
 
@@ -126,6 +127,11 @@ label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
 .kpi b{font-family:Outfit,sans-serif;font-size:26px;display:block}
 .kpi span{font-size:12px;color:var(--mute)}
 textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:10px;font:13px/1.4 ui-monospace,monospace;color:var(--ink)}
+.warn{position:fixed;left:0;right:0;top:0;z-index:30;background:#b3261e;color:#fff;padding:calc(12px + var(--safe-t)) 16px 12px;font-size:15px;display:none}
+.warn.show{display:block}
+.warn button{display:block;margin-top:8px;height:44px;padding:0 16px;border-radius:14px;background:#fff;color:#8c1d18;font-weight:600}
+.remind{margin-bottom:14px}
+.remind p{margin:0;font-size:15px}
 .toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -134,7 +140,8 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--l
 <body>
 <div id="root"></div>
 <div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
+<div class="warn" id="warn" role="alert"><span id="warn-t"></span><button data-act="export">Sicherung kopieren</button></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 {
 const KEY='routinen-v1';
@@ -152,14 +159,61 @@ const TEMPLATES=[
  {name:'Sport',unit:'Minuten',goal:30,color:'#5b6b63'}
 ];
 
+let persisted=null;
 let S=load();
 let view='today', day=todayKey(), obDraft=[];
 
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.routines)return s}catch(e){}
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){warn('Dieser Browser erlaubt kein Speichern. Deine Einträge gehen beim Schließen verloren.')}
+  if(raw){
+    try{const s=JSON.parse(raw);if(s&&Array.isArray(s.routines)&&s.log)return s}catch(e){}
+    // Unlesbare Daten nicht überschreiben, sondern beiseitelegen
+    try{localStorage.setItem(KEY+'-defekt',raw)}catch(e){}
+    warn('Deine gespeicherten Daten konnten nicht gelesen werden. Wenn du eine Sicherung hast, tippe auf „Sicherung einfügen“.',false);
+  }
   return {routines:[],log:{},onboarded:false};
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){
+  try{
+    const txt=JSON.stringify(S);
+    localStorage.setItem(KEY,txt);
+    if(localStorage.getItem(KEY)!==txt)throw 0;
+    document.getElementById('warn').classList.remove('show');
+    return true;
+  }catch(e){
+    warn('Speichern fehlgeschlagen! Deine letzten Änderungen gehen beim Schließen verloren. Kopiere jetzt eine Sicherung und lass die App offen.');
+    return false;
+  }
+}
+function warn(text,canExport=true){
+  const w=document.getElementById('warn');
+  document.getElementById('warn-t').textContent=text;
+  w.querySelector('button').style.display=canExport?'':'none';
+  w.classList.add('show');
+}
+// Bittet das System, die Daten nicht von selbst zu löschen (kann abgelehnt werden)
+async function askPersist(){
+  try{
+    if(!navigator.storage||!navigator.storage.persist)return;
+    persisted=await navigator.storage.persisted()||await navigator.storage.persist();
+    const el=document.getElementById('persist');if(el)el.textContent=persistText();
+  }catch(e){}
+}
+function persistText(){
+  return persisted===true?'Dauerhafter Speicher: aktiv. Das Handy löscht die Daten nicht von selbst.'
+    :persisted===false?'Dauerhafter Speicher: vom Browser nicht zugesagt. Sichere deshalb regelmäßig.'
+    :'Dauerhafter Speicher: Status unbekannt. Sichere deshalb regelmäßig.';
+}
+const DAY=864e5;
+function backupDue(){
+  if(!S.routines.length||Date.now()<(S.remindAfter||0))return false;
+  const first=S.routines.map(r=>r.created).filter(Boolean).sort()[0];
+  const since=S.lastBackup||(first?parseKey(first).getTime():0);
+  return Date.now()-since>=7*DAY;
+}
+function backupText(){return S.lastBackup?'Letzte Sicherung: '+new Date(S.lastBackup).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'Noch keine Sicherung gemacht.'}
+function markBackup(){S.lastBackup=Date.now();delete S.remindAfter;save();render()}
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function keyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -214,6 +268,7 @@ function renderOnboarding(){
     <button class="big alt" data-act="ob-custom">+ Eigene Routine anlegen</button>
     ${obDraft.length?`<div class="sec">Deine Auswahl (${obDraft.length})</div><div class="picked">${obDraft.map((r,i)=>`<div class="pick"><div class="dot" style="background:${r.color}">${esc(r.name[0]||'?')}</div><div class="title"><h3>${esc(r.name)}</h3><small>${fmt(r.goal)} ${esc(un(r.unit,r.goal))} · ${daysText(r.days)}</small></div><button class="btn" data-obedit="${i}" aria-label="Bearbeiten">✎</button><button class="btn" data-obdel="${i}" aria-label="Entfernen">✕</button></div>`).join('')}</div>`:''}
     <button class="big" data-act="ob-finish" ${obDraft.length?'':'disabled'}>Los geht's</button>
+    <button class="btn" data-act="import">Sicherung einfügen</button>
     <p class="hint" style="text-align:center">Du kannst später jederzeit Routinen hinzufügen, ändern oder löschen.</p>
    </div></div>`;
 }
@@ -235,6 +290,7 @@ function todayView(){
     <div><b>${tot?(n===tot?'Alles geschafft!':`${n} von ${tot} erledigt`):'Heute frei'}</b><span>${tot?(n===tot?'Möge es angenommen werden.':'Bleib dran – Schritt für Schritt.'):'Für diesen Tag ist nichts geplant.'}</span></div></div>
   </header>
   <main>
+   ${backupDue()?`<div class="card remind"><p><b>Zeit für eine Sicherung.</b> ${backupText()} Kopiere den Text in eine Notiz, die mit iCloud oder Google synchronisiert wird.</p><div class="row"><button class="btn" data-act="later">Morgen</button><button class="btn main" data-act="export">Jetzt sichern</button></div></div>`:''}
    ${S.routines.length?'':`<div class="empty">Noch keine Routinen.<br>Tippe auf <b>+</b>, um eine anzulegen.</div>`}
    <div class="list">${list.map(card).join('')}</div>
    ${rest.length?`<div class="sec">Heute nicht geplant</div><div class="list">${rest.map(card).join('')}</div>`:''}
@@ -285,7 +341,7 @@ function manageView(){
      <button class="btn" data-up="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="btn" data-edit-r="${r.id}" aria-label="Ändern">✎</button><button class="btn" data-del-r="${r.id}" aria-label="Löschen">✕</button></div></div>`).join('')||'<div class="empty">Noch keine Routinen.</div>'}</div>
    <button class="big" style="margin-top:16px" data-act="new">+ Neue Routine</button>
    <div class="sec">Datensicherung</div>
-   <div class="card"><p class="hint">Deine Daten liegen nur auf diesem Gerät. Kopiere die Sicherung, um sie auf ein anderes Handy zu übertragen.</p>
+   <div class="card"><p class="hint">Deine Daten liegen nur auf diesem Gerät. Kopiere die Sicherung, um sie auf ein anderes Handy zu übertragen.</p><p class="hint"><b>${backupText()}</b></p><p class="hint" id="persist">${persistText()}</p>
     <div class="row"><button class="btn" data-act="export">Sicherung kopieren</button><button class="btn" data-act="import">Sicherung einfügen</button></div></div>
    <div class="sec">Gefahrenzone</div>
    <button class="danger" data-act="reset">Alles zurücksetzen</button>
@@ -357,7 +413,7 @@ document.addEventListener('click',e=>{
     case 'next':if(day<todayKey()){day=shift(day,1);render()}break;
     case 'new':openForm(null,r=>{S.routines.push(r);save();render();toast('Routine hinzugefügt')});break;
     case 'ob-custom':openForm(null,r=>{obDraft.push(r);render()});break;
-    case 'ob-finish':S.routines=obDraft;S.onboarded=true;obDraft=[];save();view='today';render();break;
+    case 'ob-finish':S.routines=obDraft;S.onboarded=true;obDraft=[];save();askPersist();view='today';render();break;
     case 'close':closeSheet();break;
     case 'save':{
       readForm();const err=document.getElementById('f-err');
@@ -368,6 +424,7 @@ document.addEventListener('click',e=>{
       const cb=formCb;closeSheet();cb(r);break}
     case 'del':{const id=form.id,name=form.name;confirmBox(`„${name}“ löschen?`,'Löschen',()=>{S.routines=S.routines.filter(r=>r.id!==id);save();render();toast('Gelöscht')});break}
     case 'export':exportData();break;
+    case 'later':S.remindAfter=Date.now()+DAY;save();render();break;
     case 'import':importData();break;
     case 'reset':confirmBox('Alle Routinen und Einträge löschen?','Alles löschen',()=>{S={routines:[],log:{},onboarded:false};save();view='today';render()});break;
   }
@@ -393,8 +450,9 @@ function exportData(){
   sheet.innerHTML=`<h2>Sicherung</h2><p class="hint">Diesen Text kopieren und z. B. in Notizen speichern.</p><textarea id="x-txt" readonly>${esc(txt)}</textarea>
    <div class="row"><button class="big alt" data-act="close">Schließen</button><button class="big" id="x-copy">Kopieren</button></div>`;
   veil.classList.add('show');
+  document.getElementById('x-txt').addEventListener('copy',e=>{const t=e.target;if(t.selectionEnd-t.selectionStart===t.value.length)setTimeout(markBackup)});
   document.getElementById('x-copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(txt);toast('Kopiert')}catch(e){const t=document.getElementById('x-txt');t.focus();t.select();toast('Bitte manuell kopieren')}
+    try{await navigator.clipboard.writeText(txt);markBackup();toast('Kopiert – jetzt in eine Notiz einfügen')}catch(e){const t=document.getElementById('x-txt');t.focus();t.select();toast('Bitte manuell kopieren')}
   };
 }
 function importData(){
@@ -403,7 +461,7 @@ function importData(){
   veil.classList.add('show');
   document.getElementById('i-go').onclick=()=>{
     try{const s=JSON.parse(document.getElementById('i-txt').value);if(!Array.isArray(s.routines)||typeof s.log!=='object')throw 0;
-      S={routines:s.routines,log:s.log||{},onboarded:true};save();closeSheet();render();toast('Wiederhergestellt')}
+      S={routines:s.routines,log:s.log||{},onboarded:true,lastBackup:Date.now()};const ok=save();closeSheet();render();askPersist();if(ok)toast('Wiederhergestellt')}
     catch(e){document.getElementById('i-err').textContent='Das sieht nicht nach einer gültigen Sicherung aus.'}
   };
 }
@@ -414,6 +472,7 @@ setInterval(()=>{const t=todayKey();if(t!==lastToday){if(day===lastToday)day=t;l
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=todayKey();if(t!==lastToday){if(day===lastToday)day=t;lastToday=t;render()}}});
 
 render();
+if(S.onboarded)askPersist();
 
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
