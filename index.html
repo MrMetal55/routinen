@@ -64,11 +64,11 @@ svg{display:block}
 #page.drag{box-shadow:0 0 24px rgba(0,0,0,.35)}
 #page{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;background:var(--bg)}
 /* Die Titelleiste steht fest, nur der Inhalt darunter scrollt, ohne Nachfedern über das Ende hinaus */
-#top{flex:none;position:sticky;top:0;z-index:2;background:#000 linear-gradient(#000,var(--bar) var(--fade,100%));min-height:var(--safe-t);box-shadow:0 1px 0 var(--line)}
+#top{flex:none;position:sticky;top:0;z-index:2;background:#000 linear-gradient(#000,var(--bar));min-height:var(--safe-t);box-shadow:0 1px 0 var(--line)}
 #top .bar{max-width:640px;margin:0 auto;background:none}
 /* Oben läuft die Leiste immer ins Schwarze, in jeder Farbwelt */
 html.setup #top{background:#000;box-shadow:none}
-#under .bar,.demo .bar{background:#000 linear-gradient(#000,var(--bar) var(--fade,100%))}
+#under .bar,.demo .bar{background:#000 linear-gradient(#000,var(--bar))}
 .warn.show~#stage{--safe-t:0px}
 #scroll{flex:1;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 #shell.lock #scroll{overflow:hidden}
@@ -123,7 +123,7 @@ main{padding:18px 16px 0}
 .btn{min-height:44px;min-width:44px;padding:8px 13px;border-radius:10px;background:var(--track);font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:active,.big:active,.chip:active{transform:scale(.97)}
 .btn:disabled{opacity:.35}
-.btn.main{background:var(--btn,var(--pri));color:var(--onbtn,var(--onpri));box-shadow:inset 0 0 0 1.5px var(--rim,transparent)}
+.btn.main{background:var(--btn,var(--pri));color:var(--onbtn,var(--onpri))}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin:-4px 0 -8px}
 .link{min-height:40px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--pri)}
 .note{display:flex;gap:10px;text-align:start;background:var(--bg);border-radius:12px;padding:10px 12px;width:100%;font-size:15px;line-height:1.4;align-items:flex-start}
@@ -159,7 +159,7 @@ main{padding:18px 16px 0}
 textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px;line-height:1.4;resize:none;touch-action:pan-y}
 .row{display:flex;gap:10px}
 .row>*{flex:1}
-.big{min-height:52px;padding:8px 14px;border-radius:12px;background:var(--btn,var(--pri));color:var(--onbtn,var(--onpri));box-shadow:inset 0 0 0 1.5px var(--rim,transparent);font-weight:600;font-size:17px;width:100%}
+.big{min-height:52px;padding:8px 14px;border-radius:12px;background:var(--btn,var(--pri));color:var(--onbtn,var(--onpri));font-weight:600;font-size:17px;width:100%}
 .big.alt{background:var(--track);color:var(--ink)}
 .big.red{background:#b3261e;color:#fff}
 .big:disabled{opacity:.4}
@@ -190,7 +190,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .fold .in{padding:14px 16px 18px;display:grid;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:42px;padding:6px 15px;border-radius:10px;background:var(--track);font-size:15px;font-weight:500}
-.chip.on,.days button.on{background:var(--btn,var(--pri));color:var(--onbtn,var(--onpri));box-shadow:inset 0 0 0 1.5px var(--rim,transparent)}
+.chip.on,.days button.on{background:var(--btn,var(--pri));color:var(--onbtn,var(--onpri))}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days button{height:46px;border-radius:12px;background:var(--track);font-weight:600;font-size:15px}
 .sub{font-size:14px;color:var(--mute);font-weight:500}
@@ -205,7 +205,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .numrow span{font-size:17px;color:var(--mute);flex:none;max-width:45%;overflow-wrap:anywhere}
 
 /* Einrichtung */
-.hero{background:#000 linear-gradient(#000,var(--bar) var(--fade,100%));color:var(--onbar);padding:24px 20px}
+.hero{background:#000 linear-gradient(#000,var(--bar));color:var(--onbar);padding:24px 20px}
 #under .hero{padding-top:calc(24px + var(--safe-t))}
 .hero h1{font-size:30px;margin:18px 0 8px}
 .hero p{opacity:.85;max-width:32em}
@@ -242,7 +242,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .ownbtn>span{flex:1}.ownbtn b{display:block;font-weight:650;line-height:1.25}.ownbtn small{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
 .wheel{width:38px;height:38px;border-radius:50%;flex:none;background:conic-gradient(#e5484d,#f5a524,#e9d022,#46a758,#12a5b8,#3e63dd,#8e4ec6,#d6409f,#e5484d)}
 .dots3{display:flex;flex:none}.dots3 i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);margin-inline-start:-7px}
-.demo{--safe-t:0px;--safe-b:0px;height:clamp(150px,calc(100vh - 440px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),430px);border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);background:var(--bg);color:var(--ink);pointer-events:none}
+.demo{--safe-t:0px;--safe-b:0px;height:clamp(150px,calc(100vh - 504px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),430px);border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);background:var(--bg);color:var(--ink);pointer-events:none}
 .demo>div{zoom:.82;height:100%;display:flex;flex-direction:column}
 .demo main{flex:1;min-height:0;overflow:hidden;padding-top:14px}.demo .ring{margin-bottom:12px}.demo .card{margin-bottom:12px}
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
@@ -251,7 +251,13 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .pal i{display:block;height:14px;background:var(--bar)}
 .pal u{display:block;height:11px;margin:6px 6px 0;border-radius:3px;background:var(--card);border:1px solid var(--line)}
 .pal u+u{background:var(--pri);border:0;width:45%}
-#own-seg button{padding:4px;font-size:13px}#own-spec{height:84px}#own-pick{display:grid;gap:14px}
+#own-seg button{padding:4px;min-height:36px}
+#own-parts{display:flex;gap:4px}#own-parts button{flex:1 1 auto;display:grid;justify-items:center;gap:4px;padding:7px 3px 5px;border-radius:11px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+#own-parts i{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1px rgba(128,128,128,.6)}#own-parts .on{color:var(--ink);background:var(--track)}
+/* Rückfrage: eigene feste Farben, damit sie immer lesbar ist */
+#ask{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.6)}#ask[hidden]{display:none}
+#ask>div{background:#fff;color:#141414;border-radius:20px;padding:22px 20px 20px;max-width:360px;width:100%;display:grid;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#ask p{font-size:15px;line-height:1.45;color:#444}#ask button{min-height:50px;border-radius:12px;font-weight:600;font-size:16px;background:#141414;color:#fff;padding:6px 12px}#ask .go{background:#ececea;color:#b3261e}#own-spec{height:84px}#own-pick{display:grid;gap:14px}
 /* Lupe: zeigt beim Ziehen die gewählte Farbe über dem Finger */
 #lens{position:fixed;left:0;top:0;z-index:30;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;opacity:0;transition:opacity .12s}
 #lens.on{opacity:1}
@@ -326,6 +332,7 @@ try{const u=(JSON.parse(localStorage.getItem('routinen-v1'))||{}).ui||{},d=u.mod
   <div id="tabs" class="tabs"></div>
 </div>
 <div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-h" hidden></div>
 <div id="lens" aria-hidden="true"><i></i></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="splash"><div><h2 id="sp-h"></h2><p id="sp-p"></p></div></div>
@@ -509,9 +516,17 @@ const TX={
  apply:['Übernehmen','Apply','Uygula','Appliquer','Aplicar','تطبيق'],
  prev:['Vorschau','Preview','Önizleme','Aperçu','Vista previa','معاينة'],
  pBg:['Hintergrund','Background','Arka plan','Fond','Fondo','الخلفية'],
- pPri:['Leiste und Knöpfe','Bar and buttons','Çubuk ve düğmeler','Barre et boutons','Barra y botones','الشريط والأزرار'],
- pPriD:['Knöpfe','Buttons','Düğmeler','Boutons','Botones','الأزرار'],
- pFab:['Plus-Taste','Plus button','Artı düğmesi','Bouton plus','Botón más','زر الإضافة'],
+ gSurf:['Flächen','Areas','Alanlar','Surfaces','Áreas','المساحات'],
+ gText:['Schrift','Text','Yazı','Texte','Texto','النص'],
+ pCard:['Karten','Cards','Kartlar','Cartes','Tarjetas','البطاقات'],
+ pBar:['Leiste','Bar','Çubuk','Barre','Barra','الشريط'],
+ pBtn:['Knöpfe','Buttons','Düğmeler','Boutons','Botones','الأزرار'],
+ pFab:['Plus','Plus','Artı','Plus','Más','زائد'],
+ tInk:['Allgemein','General','Genel','Général','General','عام'],
+ askH:['Schrift kaum zu erkennen','Text is barely visible','Yazı neredeyse görünmüyor','Texte presque invisible','El texto casi no se ve','النص يكاد لا يُرى'],
+ askP:['Mit diesen Farben ist die Schrift hier fast unsichtbar: {x}. Vielleicht findest du danach nicht mehr zurück, um die Farben zu ändern. Bist du sicher?','With these colours the text is almost invisible here: {x}. You may not find your way back to change the colours. Are you sure?','Bu renklerle yazı burada neredeyse görünmüyor: {x}. Sonra renkleri değiştirmek için geri dönemeyebilirsin. Emin misin?','Avec ces couleurs, le texte est presque invisible ici : {x}. Tu risques de ne plus retrouver le chemin pour les modifier. Continuer quand même ?','Con estos colores el texto casi no se ve aquí: {x}. Puede que luego no encuentres el camino para cambiarlos. ¿Quieres continuar?','بهذه الألوان يكاد النص لا يُرى هنا: {x}. قد لا تجد طريق العودة لتغيير الألوان. هل تريد المتابعة؟'],
+ askNo:['Weiter bearbeiten','Keep editing','Düzenlemeye devam et','Continuer à modifier','Seguir editando','متابعة التعديل'],
+ askYes:['Trotzdem übernehmen','Apply anyway','Yine de uygula','Appliquer quand même','Aplicar de todos modos','تطبيق على أي حال'],
  auto:['Automatisch','Automatic','Otomatik','Auto','Automático','تلقائي'],
  light:['Hell','Light','Açık','Clair','Claro','فاتح'],
  dark:['Dunkel','Dark','Koyu','Sombre','Oscuro','داكن'],
@@ -661,27 +676,29 @@ function applyTheme(){
   document.querySelector('meta[name=theme-color]').content='#000000';
 }
 darkMq.addEventListener('change',()=>applyTheme());
-// Eigene Oberfläche: aus Hintergrund, Leiste und Plus-Taste entstehen alle übrigen Farben.
-// Jede Farbe von Schwarz bis Weiß ist erlaubt: Schrift und Flächen richten sich nach der gewählten Farbe (Kontrast 4,5).
+// Eigene Oberfläche: Jede Farbe gilt genau so, wie sie gewählt wurde, nichts wird nachträglich angepasst.
+// Nur Nebentöne (Linien, graue Texte, Felder) sind feste Mischungen aus den gewählten Farben.
+const SURF=['bg','card','bar','btn','fab'], TEXT=['ink','onbar','onbtn','onfab'];
 const OWN={light:{bg:'#f2ebe3',pri:'#2c4263',fab:'#ff6f59'},dark:{bg:'#15191f',pri:'#a9c0e6',fab:'#ff6f59'}};
 function contrast(a,b){const l=x=>[1,3,5].reduce((t,i,j)=>{const c=parseInt(x.slice(i,i+2),16)/255;return t+(c<=.03928?c/12.92:((c+.055)/1.055)**2.4)*[.2126,.7152,.0722][j]},0),p=l(a),q=l(b);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05)}
+const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*p+parseInt(b.slice(i,i+2),16)*(1-p)).toString(16).padStart(2,'0')).join('');
 const onInk=c=>['#ffffff','#141414'].find(x=>contrast(c,x)>=4.5)||'#000000';
-function ownCss(kind,o){
-  const [h,s,l]=toHsl(o.bg), dk=contrast(o.bg,'#ffffff')>contrast(o.bg,'#000000'), full=dk?'#ffffff':'#000000';
-  const c=d=>toHex(h,s,Math.max(0,Math.min(100,l+d)));
-  // Flächen heben sich leicht ab; würde die Schrift darauf zu schwach, geht es in die andere Richtung
-  const area=d=>{if(contrast(full,c(d))>=6.5)return c(d);let x=Math.abs(d);while(x<30&&contrast(full,c(dk?-x:x))<6.8)x++;return c(dk?-x:x)};
-  const read=(col,on)=>{let [a,b,x]=toHsl(col);while((dk?x<100:x>0)&&on.some(y=>contrast(toHex(a,b,x),y)<4.5))x=Math.max(0,Math.min(100,x+(dk?1:-1)));return toHex(a,b,x)};
-  const v={bg:o.bg,card:area(dk?6:(100-l)*.65),line:c(dk?14:-10),track:area(dk?11:-5),band:area(dk?3:-5)}, on=[v.bg,v.card,v.track,v.band];
-  v.ink=read(toHex(h,Math.min(s,25),dk?95:12),on);v.mute=read(toHex(h,Math.min(s,16),dk?68:36),on);
-  // Knöpfe und Leiste genau wie gewählt; als Schrift oder Linie eine gut sichtbare Abstufung davon
-  v.btn=o.pri;v.onbtn=onInk(o.pri);v.rim=contrast(o.pri,v.card)<1.5?v.mute:'transparent';
-  v.pri=toHsl(o.pri)[1]<8&&on.some(y=>contrast(o.pri,y)<4.5)?v.ink:read(o.pri,on);v.onpri=onInk(v.pri);
-  v.bar=kind==='dark'?c(-3):o.pri;v.onbar=onInk(v.bar);v.danger=read(dk?'#ff8a76':'#b3301c',on);
-  // Auf hellen Leisten ist der schwarze Verlauf kurz, sonst stünde dunkle Schrift auf Schwarz
-  v.fade=v.onbar==='#ffffff'?'100%':'calc(8px + var(--safe-t))';
-  v.fab=o.fab;v.onfab=onInk(o.fab);v.glow=(contrast(o.fab,v.card)<1.5?v.mute:o.fab)+'80';
+function ownCss(o){
+  const dk=contrast(o.card,'#ffffff')>contrast(o.card,'#000000');
+  const v={...o,pri:o.btn,onpri:o.onbtn,mute:mix(o.ink,o.card,.68),line:mix(o.ink,o.card,.15),track:mix(o.ink,o.card,.1),band:mix(o.ink,o.bg,.05),danger:dk?'#ff8a76':'#b3301c',glow:o.fab+'80'};
   return 'color-scheme:'+(dk?'dark':'light')+';'+Object.entries(v).map(([a,b])=>`--${a}:${b}`).join(';');
+}
+// Startwerte für Farben, die noch nie gewählt wurden, passend zu Hintergrund, Knöpfen und Plus-Taste
+function ownFill(kind,w){
+  const b=k=>w[k]||OWN[kind][k], bg=b('bg'), btn=w.btn||b('pri'), [h,s,l]=toHsl(bg), dk=contrast(bg,'#ffffff')>contrast(bg,'#000000');
+  const c=d=>toHex(h,s,Math.max(0,Math.min(100,l+d))), bar=kind==='dark'?c(-3):btn;
+  const d={bg,card:c(dk?6:(100-l)*.65),bar,btn,fab:b('fab'),ink:toHex(h,Math.min(s,25),dk?95:12),onbar:onInk(w.bar||bar),onbtn:onInk(btn),onfab:onInk(b('fab'))};
+  return Object.fromEntries([...SURF,...TEXT].map(k=>[k,w[k]||d[k]]));
+}
+// Stellen, deren Schrift praktisch verschwindet, sodass man den Weg zurück nicht mehr findet
+function lost(o){
+  const bad=(a,b)=>contrast(a,b)<2;
+  return [bad(o.ink,o.card)||bad(o.ink,o.bg)?'tInk':'',bad(o.onbar,mix(o.bar,'#000000',.55))?'pBar':'',bad(o.onbtn,o.btn)?'pBtn':''].filter(Boolean);
 }
 
 /* ---------- Daten ---------- */
@@ -719,7 +736,7 @@ function normalize(s){
   const u=obj(s.ui), old=s.onboarded||o.routines.length;
   o.ui={mode:['auto','light','dark'].includes(u.mode)?u.mode:'auto',light:[...LIGHTS,'eigen'].includes(u.light)?u.light:'klar',dark:[...DARKS,'eigen'].includes(u.dark)?u.dark:'schwarz',lang:LANGS.includes(u.lang)?u.lang:old?'de':detect()};
   const ow=obj(u.own);o.ui.own={};o.ui.css={};
-  for(const k of ['light','dark']){const w=obj(ow[k]);o.ui.own[k]={};for(const p of ['bg','pri','fab'])o.ui.own[k][p]=isCol(w[p])?w[p]:OWN[k][p];o.ui.css[k]=ownCss(k,o.ui.own[k])}
+  for(const k of ['light','dark']){const w=Object.fromEntries(Object.entries(obj(ow[k])).filter(([,c])=>isCol(c)));o.ui.own[k]=ownFill(k,w);o.ui.css[k]=ownCss(o.ui.own[k])}
   if(s.draft)o.draft={step:[1,2,3].includes(s.draft.step)?s.draft.step:1,name:String(s.draft.name||''),list:recs(s.draft.list)};
   return o;
 }
@@ -1025,7 +1042,7 @@ let lookK=null; // bei Automatisch: welche der beiden Farbwelten gerade gezeigt 
 function openLook(keep){
   const u=S.ui, y=sheet.scrollTop;
   const pal=(list,kind)=>{const on=u[kind]==='eigen',c=u.own[kind];return `<div class="pals">${list.map(x=>`<button class="pal ${u[kind]===x?'on':''}" aria-pressed="${u[kind]===x}" data-act="pal-${kind}" data-v="${x}"><span data-t="${x}" aria-hidden="true"><i></i><u></u><u></u></span>${themeName(x)}</button>`).join('')}</div>
-   <button class="ownbtn ${on?'on':''}" data-act="own-open" data-v="${kind}"><i class="wheel" aria-hidden="true"></i><span><b>${T('own')}</b><small>${T(on?'ownOn':'ownP')}</small></span>${on?`<span class="dots3" style="flex:none" aria-hidden="true">${[c.bg,c.pri,c.fab].map(x=>`<i style="background:${x}"></i>`).join('')}</span>`:''}${ic('right')}</button>`};
+   <button class="ownbtn ${on?'on':''}" data-act="own-open" data-v="${kind}"><i class="wheel" aria-hidden="true"></i><span><b>${T('own')}</b><small>${T(on?'ownOn':'ownP')}</small></span>${on?`<span class="dots3" style="flex:none" aria-hidden="true">${[c.bg,c.btn,c.fab].map(x=>`<i style="background:${x}"></i>`).join('')}</span>`:''}${ic('right')}</button>`};
   const auto=u.mode==='auto',k=auto?lookK||(isDark()?'dark':'light'):u.mode, on=x=>k===x?'':'class="off" inert';
   // Beide Paletten liegen übereinander, damit das Fenster beim Umschalten nicht springt
   const html=`<h2>${T('ui')}</h2><div class="seg c3">${['auto','light','dark'].map(m=>`<button data-act="mode" data-v="${m}" aria-pressed="${u.mode===m}" class="${u.mode===m?'on':''}">${T(m)}</button>`).join('')}</div>
@@ -1049,15 +1066,16 @@ function demoHtml(){
 function openOwn(kind){
   // Reines Schwarz und Weiß haben keine Sättigung; mit 70 bleibt das Spektrum trotzdem bunt
   const hsl=x=>{const v=toHsl(x);if(v[1]<5&&(v[2]<2||v[2]>98))v[1]=70;return v};
-  const c={...S.ui.own[kind]};own={kind,part:'bg',c,mix:Object.fromEntries(['bg','pri','fab'].map(p=>[p,hsl(c[p])]))};lookK=kind;
+  const c={...S.ui.own[kind]};own={kind,part:'bg',c,mix:Object.fromEntries([...SURF,...TEXT].map(p=>[p,hsl(c[p])]))};lookK=kind;
   openSheet(`<h2>${T('own')}</h2><div class="demo" id="demo" role="img" aria-label="${T('prev')}" inert>${demoHtml()}</div>
-   <div class="seg c3" id="own-seg"></div><div id="own-pick"></div>${two('data-act="own-save"',T('apply')).replace('data-act="close"','data-act="own-back"')}`);
+   <div class="seg c2" id="own-seg"></div><div id="own-parts"></div><div id="own-pick"></div>${two('data-act="own-save"',T('apply')).replace('data-act="close"','data-act="own-back"')}`);
   sheetUp=()=>openLook();queueHist();
-  $('demo').style.cssText=ownCss(kind,own.c);fit($('demo'));ownPart('bg');
+  $('demo').style.cssText=ownCss(own.c);fit($('demo'));ownPart('bg');
 }
 function ownPart(p){
-  own.part=p;const k=own.kind;
-  $('own-seg').innerHTML=['bg','pri','fab'].map(x=>`<button data-act="part" data-v="${x}" aria-pressed="${p===x}" class="${p===x?'on':''}">${T(x==='pri'&&k==='dark'?'pPriD':{bg:'pBg',pri:'pPri',fab:'pFab'}[x])}</button>`).join('');
+  own.part=p;const txt=TEXT.includes(p);
+  $('own-seg').innerHTML=[['bg','gSurf'],['ink','gText']].map(([x,l])=>`<button data-act="part" data-v="${x}" aria-pressed="${txt===(x==='ink')}" class="${txt===(x==='ink')?'on':''}">${T(l)}</button>`).join('');
+  $('own-parts').innerHTML=(txt?TEXT:SURF).map(x=>`<button data-act="part" data-v="${x}" aria-pressed="${p===x}" class="${p===x?'on':''}"><i style="background:${own.c[x]}"></i>${T({bg:'pBg',card:'pCard',bar:'pBar',btn:'pBtn',fab:'pFab',ink:'tInk',onbar:'pBar',onbtn:'pBtn',onfab:'pFab'}[x])}</button>`).join('');
   // v: Farbton, Sättigung, Helligkeit. Spektrum und Leisten zeigen immer dieselben drei Werte
   const v=own.mix[p], slider=(id,l,max,in_='')=>`<div class="spec" id="${id}" tabindex="0" role="slider" aria-label="${l}" aria-valuemin="0" aria-valuemax="${max}">${in_}<i></i></div>`;
   $('own-pick').innerHTML=slider('own-spec',T('spec'),360,'<canvas width="90" height="28"></canvas>')+['sat','lum'].map(x=>`<div class="slim"><span>${T(x)}</span>${slider('own-'+x,T(x),100)}</div>`).join('');
@@ -1069,12 +1087,19 @@ function ownPart(p){
     A.style.background=grad(1);B.style.background=grad(2);
     for(const [e,x,y,n] of [[F,v[0]/360,1-v[2]/100,v[0]],[A,v[1]/100,.5,v[1]],[B,v[2]/100,.5,v[2]]]){const m=e.querySelector('i');m.style.left=x*100+'%';m.style.top=y*100+'%';m.style.background=hex;e.setAttribute('aria-valuenow',Math.round(n))}
   };
-  const put=(h,s,l)=>{[h,s,l].forEach((n,i)=>v[i]=Math.max(0,Math.min(i?100:359,n)));own.c[p]=toHex(...v);$('demo').style.cssText=ownCss(k,own.c);show()};
+  const put=(h,s,l)=>{[h,s,l].forEach((n,i)=>v[i]=Math.max(0,Math.min(i?100:359,n)));own.c[p]=toHex(...v);$('demo').style.cssText=ownCss(own.c);$('own-parts').querySelector('.on i').style.background=own.c[p];show()};
   drags(F,(x,y)=>put(x*360,v[1],100-y*100),(x,y)=>put(v[0]+x*8,v[1],v[2]+y*6));
   drags(A,x=>put(v[0],x*100,v[2]),(x,y)=>put(v[0],v[1]+(x||y)*5,v[2]));
   drags(B,x=>put(v[0],v[1],x*100),(x,y)=>put(v[0],v[1],v[2]+(x||y)*5));
   show();
 }
+function saveOwn(){const k=own.kind;S.ui.own[k]=own.c;S.ui.css[k]=ownCss(own.c);S.ui[k]='eigen';save();applyTheme();render();openLook()}
+// Nur wenn Schrift fast verschwindet: nachfragen. "Zurück" schließt erst die Rückfrage
+function askOwn(list){
+  $('ask').innerHTML=`<div><h2 id="ask-h">${T('askH')}</h2><p>${T('askP',{x:list.map(x=>T(x)).join(', ')})}</p><button data-act="ask-no">${T('askNo')}</button><button class="go" data-act="ask-yes">${T('askYes')}</button></div>`;
+  $('ask').hidden=false;sheet.inert=true;$('ask').querySelector('button').focus({preventScroll:true});queueHist();
+}
+function closeAsk(){$('ask').hidden=true;sheet.inert=false;sheet.focus({preventScroll:true});queueHist()}
 function setUi(o){Object.assign(S.ui,o);save();applyTheme();render();openLook(true)}
 
 /* ---------- Fenster ---------- */
@@ -1277,6 +1302,7 @@ const isIOS=()=>!/Android/.test(navigator.userAgent)&&(/iP(hone|ad|od)/.test(nav
 const PARENT={stats:'list',manage:'list',detail:'stats',settings:'manage'};
 // Was "zurück" gerade bedeutet: Fenster schließen, eine Ebene hoch oder zu heute
 function backStep(){
+  if(!$('ask').hidden)return {ask:true,run:closeAsk};
   if(veil.classList.contains('show'))return {sheet:true,run:sheetUp||closeSheet};
   if(inSetup()){
     const d=draft();if(S.onboarded||d.step<2)return null;
@@ -1287,7 +1313,7 @@ function backStep(){
   return {html:()=>{if(p==='list')day=todayKey();return pageHtml(p)},run:q=>{if(p==='list')day=todayKey();go(p,q)}};
 }
 function depth(){
-  const s=veil.classList.contains('show')?(sheetUp?2:1):0;
+  const s=veil.classList.contains('show')?(sheetUp?2:1)+($('ask').hidden?0:1):0;
   if(inSetup())return s+(S.onboarded?0:draft().step-1);
   return s+({list:day===todayKey()?0:1,stats:1,manage:1,detail:2,settings:2})[view];
 }
@@ -1315,7 +1341,7 @@ document.addEventListener('touchstart',e=>{
   sw=null;if(!isIOS()||swBusy||e.touches.length!==1||!$('splash').hidden&&!$('splash').classList.contains('out'))return;
   const p=e.touches[0], side=p.clientX<=32?1:p.clientX>=innerWidth-32?-1:0;
   if(!side||e.target.closest('.spec'))return;
-  const b=backStep();if(b)sw={x:p.clientX,y:p.clientY,side,b,on:false,d:0,t:Date.now()};
+  const b=backStep();if(b&&!b.ask)sw={x:p.clientX,y:p.clientY,side,b,on:false,d:0,t:Date.now()};
 },{passive:true});
 function swMove(e){
   const p=e.touches[0], dx=(p.clientX-sw.x)*sw.side, dy=Math.abs(p.clientY-sw.y);
@@ -1373,7 +1399,7 @@ const ACT={
   rename:openRename,
   'save-name':()=>{const n=$('r-in').value.trim();if(!n){$('r-err').textContent=T('eWho');return}S.user.name=n;save();closeSheet();render()},
   look:()=>{lookK=null;openLook()}, lookk:v=>{lookK=v;openLook(true)}, 'own-open':openOwn, part:ownPart, 'own-back':()=>openLook(),
-  'own-save':()=>{const k=own.kind;S.ui.own[k]=own.c;S.ui.css[k]=ownCss(k,own.c);S.ui[k]='eigen';save();applyTheme();render();openLook()},
+  'own-save':()=>{const l=lost(own.c);if(l.length)askOwn(l);else saveOwn()}, 'ask-no':()=>closeAsk(), 'ask-yes':()=>{closeAsk();saveOwn()},
   mode:v=>setUi({mode:v}), 'pal-light':v=>setUi({light:v}), 'pal-dark':v=>setUi({dark:v}),
   'step-add':v=>pickStep('add',+v), 'step-sub':v=>pickStep('sub',+v), own:ownStep,
   fold, close:closeSheet, 'save-form':saveForm,
@@ -1418,7 +1444,8 @@ document.addEventListener('input',e=>{
   $('f-err').textContent='';
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&veil.classList.contains('show'))(sheetUp||closeSheet)();
+  if(e.key==='Escape'&&!$('ask').hidden)closeAsk();
+  else if(e.key==='Escape'&&veil.classList.contains('show'))(sheetUp||closeSheet)();
   if(e.key!=='Enter'||e.isComposing)return;
   const id=e.target.id;
   if(id==='a-in')saveAmount();
