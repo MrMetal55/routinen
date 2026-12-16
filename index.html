@@ -242,7 +242,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .ownbtn>span{flex:1}.ownbtn b{display:block;font-weight:650;line-height:1.25}.ownbtn small{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
 .wheel{width:38px;height:38px;border-radius:50%;flex:none;background:conic-gradient(#e5484d,#f5a524,#e9d022,#46a758,#12a5b8,#3e63dd,#8e4ec6,#d6409f,#e5484d)}
 .dots3{display:flex;flex:none}.dots3 i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);margin-inline-start:-7px}
-.demo{--safe-t:0px;--safe-b:0px;height:clamp(150px,calc(100vh - 484px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),430px);border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);background:var(--bg);color:var(--ink);pointer-events:none}
+.demo{--safe-t:0px;--safe-b:0px;height:clamp(150px,calc(100vh - 440px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),430px);border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);background:var(--bg);color:var(--ink);pointer-events:none}
 .demo>div{zoom:.82;height:100%;display:flex;flex-direction:column}
 .demo main{flex:1;min-height:0;overflow:hidden;padding-top:14px}.demo .ring{margin-bottom:12px}.demo .card{margin-bottom:12px}
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
@@ -533,8 +533,7 @@ const TX={
  stdCol:['Standardfarben','Default colours','Standart renkler','Couleurs de base','Colores básicos','الألوان الأساسية'],
  recCol:['Zuletzt gewählt','Recently used','Son kullanılanlar','Dernières utilisées','Usados hace poco','المستخدمة مؤخرًا'],
  sat:['Sättigung','Saturation','Doygunluk','Saturation','Saturación','التشبع'],
- hel:['Heller','Lighter','Daha açık','Plus clair','Más claro','أفتح'],
- dun:['Dunkler','Darker','Daha koyu','Plus sombre','Más oscuro','أغمق'],
+ lum:['Helligkeit','Brightness','Parlaklık','Luminosité','Brillo','السطوع'],
  spec:['Farbspektrum','Colour spectrum','Renk yelpazesi','Spectre de couleurs','Espectro de colores','طيف الألوان'],
  steps:['Schritte','Steps','Adımlar','Pas','Pasos','الخطوات'],
  stAdd:['Hinzufügen (bis zu 2)','Add (up to 2)','Ekle (en fazla 2)','Ajouter (2 au maximum)','Sumar (hasta 2)','إضافة (حتى 2)'],
@@ -1048,31 +1047,32 @@ function demoHtml(){
    <div class="tabs"><nav>${tab('list',T('list'),true)}<button tabindex="-1" class="fab">${ic('plus')}</button>${tab('stats',T('overview'))}${tab('manage',T('routines'))}</nav></div></div>`;
 }
 function openOwn(kind){
-  const c={...S.ui.own[kind]};own={kind,part:'bg',c,mix:Object.fromEntries(['bg','pri','fab'].map(p=>[p,[...toHsl(c[p]),0,0]]))};lookK=kind;
+  // Reines Schwarz und Weiß haben keine Sättigung; mit 70 bleibt das Spektrum trotzdem bunt
+  const hsl=x=>{const v=toHsl(x);if(v[1]<5&&(v[2]<2||v[2]>98))v[1]=70;return v};
+  const c={...S.ui.own[kind]};own={kind,part:'bg',c,mix:Object.fromEntries(['bg','pri','fab'].map(p=>[p,hsl(c[p])]))};lookK=kind;
   openSheet(`<h2>${T('own')}</h2><div class="demo" id="demo" role="img" aria-label="${T('prev')}" inert>${demoHtml()}</div>
    <div class="seg c3" id="own-seg"></div><div id="own-pick"></div>${two('data-act="own-save"',T('apply')).replace('data-act="close"','data-act="own-back"')}`);
   sheetUp=()=>openLook();queueHist();
   $('demo').style.cssText=ownCss(kind,own.c);fit($('demo'));ownPart('bg');
 }
-const blend=([h,s,l,w,b])=>'#'+[1,3,5].map(i=>{const x=parseInt(toHex(h,s,l).slice(i,i+2),16);return Math.round((x+(255-x)*w)*(1-b)).toString(16).padStart(2,'0')}).join('');
 function ownPart(p){
   own.part=p;const k=own.kind;
   $('own-seg').innerHTML=['bg','pri','fab'].map(x=>`<button data-act="part" data-v="${x}" aria-pressed="${p===x}" class="${p===x?'on':''}">${T(x==='pri'&&k==='dark'?'pPriD':{bg:'pBg',pri:'pPri',fab:'pFab'}[x])}</button>`).join('');
-  // v: Farbton, Sättigung, Helligkeit aus dem Spektrum, dazu Anteil Weiß und Schwarz
+  // v: Farbton, Sättigung, Helligkeit. Spektrum und Leisten zeigen immer dieselben drei Werte
   const v=own.mix[p], slider=(id,l,max,in_='')=>`<div class="spec" id="${id}" tabindex="0" role="slider" aria-label="${l}" aria-valuemin="0" aria-valuemax="${max}">${in_}<i></i></div>`;
-  $('own-pick').innerHTML=slider('own-spec',T('spec'),360,'<canvas width="90" height="28"></canvas>')+['sat','hel','dun'].map(x=>`<div class="slim"><span>${T(x)}</span>${slider('own-'+x,T(x),100)}</div>`).join('');
-  const F=$('own-spec'),A=$('own-sat'),B=$('own-hel'),C=$('own-dun'),g=F.querySelector('canvas').getContext('2d');let drawn=-1;
-  const part=(i,q)=>{const x=[...v];x[i]=q;return blend(x)}, grad=(i,m)=>`linear-gradient(to right,${[0,1,2,3,4,5,6,7,8].map(n=>part(i,n/8*m)).join()})`;
-  const sat=()=>v[1]<5?70:v[1]; // sonst bliebe das Spektrum nach Grau, Schwarz oder Weiß farblos
+  $('own-pick').innerHTML=slider('own-spec',T('spec'),360,'<canvas width="90" height="28"></canvas>')+['sat','lum'].map(x=>`<div class="slim"><span>${T(x)}</span>${slider('own-'+x,T(x),100)}</div>`).join('');
+  const F=$('own-spec'),A=$('own-sat'),B=$('own-lum'),g=F.querySelector('canvas').getContext('2d');let drawn=-1;
+  const grad=i=>`linear-gradient(to right,${[0,1,2,3,4,5,6,7,8].map(n=>{const x=[...v];x[i]=n*12.5;return toHex(...x)}).join()})`;
   const show=()=>{
-    const hex=blend(v),q=sat();
-    if(drawn!==q){drawn=q;for(let x=0;x<90;x++)for(let y=0;y<28;y++){g.fillStyle=toHex(x*4,q,100-y/27*100);g.fillRect(x,y,1,1)}}
-    A.style.background=grad(1,100);B.style.background=grad(3,1);C.style.background=grad(4,1);
-    for(const [e,x,y,n] of [[F,v[0]/360,1-v[2]/100,v[0]],[A,v[1]/100,.5,v[1]],[B,v[3],.5,v[3]*100],[C,v[4],.5,v[4]*100]]){const m=e.querySelector('i');m.style.left=x*100+'%';m.style.top=y*100+'%';m.style.background=hex;e.setAttribute('aria-valuenow',Math.round(n))}
+    const hex=toHex(...v);
+    if(drawn!==v[1]){drawn=v[1];for(let x=0;x<90;x++)for(let y=0;y<28;y++){g.fillStyle=toHex(x*4,v[1],100-y/27*100);g.fillRect(x,y,1,1)}}
+    A.style.background=grad(1);B.style.background=grad(2);
+    for(const [e,x,y,n] of [[F,v[0]/360,1-v[2]/100,v[0]],[A,v[1]/100,.5,v[1]],[B,v[2]/100,.5,v[2]]]){const m=e.querySelector('i');m.style.left=x*100+'%';m.style.top=y*100+'%';m.style.background=hex;e.setAttribute('aria-valuenow',Math.round(n))}
   };
-  const put=o=>{for(const [i,n] of Object.entries(o))v[i]=Math.max(0,Math.min([359,100,100,1,1][i],n));own.c[p]=blend(v);$('demo').style.cssText=ownCss(k,own.c);show()};
-  drags(F,(x,y)=>put({0:x*360,1:sat(),2:100-y*100,3:0,4:0}),(x,y)=>put({0:v[0]+x*8,2:v[2]+y*6}));
-  for(const [e,i,m] of [[A,1,100],[B,3,1],[C,4,1]])drags(e,x=>put({[i]:x*m}),(x,y)=>put({[i]:v[i]+(x||y)*m/20}));
+  const put=(h,s,l)=>{[h,s,l].forEach((n,i)=>v[i]=Math.max(0,Math.min(i?100:359,n)));own.c[p]=toHex(...v);$('demo').style.cssText=ownCss(k,own.c);show()};
+  drags(F,(x,y)=>put(x*360,v[1],100-y*100),(x,y)=>put(v[0]+x*8,v[1],v[2]+y*6));
+  drags(A,x=>put(v[0],x*100,v[2]),(x,y)=>put(v[0],v[1]+(x||y)*5,v[2]));
+  drags(B,x=>put(v[0],v[1],x*100),(x,y)=>put(v[0],v[1],v[2]+(x||y)*5));
   show();
 }
 function setUi(o){Object.assign(S.ui,o);save();applyTheme();render();openLook(true)}
