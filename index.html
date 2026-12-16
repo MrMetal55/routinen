@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Kein "black-translucent": Damit legt iOS ab 26 einen milchigen Schleier über den oberen Rand, der sich nicht abschalten lässt.
+     Ohne die Angabe füllt iOS die Statusleiste mit der Farbe von #edge (Schwarz). -->
 <meta name="apple-mobile-web-app-title" content="Routinen">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -51,6 +52,10 @@ svg{display:block}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .sheet:focus,.sheet:focus-visible{outline:none}
 
+/* Nennt iOS die Farbe der Statusleiste. Durch background-clip:text wird nichts gemalt;
+   gelesen wird es nur fest verankert, in voller Breite und höher als 10px. */
+#edge{display:none}
+@supports (-webkit-touch-callout:none){#edge{display:block;position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:#000;-webkit-background-clip:text;background-clip:text}}
 /* Gerüst: nur #scroll scrollt, nie die Seite selbst */
 #shell{position:fixed;inset:0;display:flex;flex-direction:column}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
@@ -306,6 +311,7 @@ try{const u=(JSON.parse(localStorage.getItem('routinen-v1'))||{}).ui||{},d=u.mod
 </script>
 </head>
 <body>
+<div id="edge" aria-hidden="true"></div>
 <div id="shell">
   <div class="warn" id="warn" role="alert"><span id="warn-t"></span><button id="warn-b" data-act="export"></button></div>
   <div id="stage"><div id="page"><div id="top"></div><div id="scroll"><div id="root"></div></div></div><div id="under" inert hidden></div></div>
