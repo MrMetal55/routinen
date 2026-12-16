@@ -239,7 +239,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .ownbtn>span{flex:1}.ownbtn b{display:block;font-weight:650;line-height:1.25}.ownbtn small{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
 .wheel{width:38px;height:38px;border-radius:50%;flex:none;background:conic-gradient(#e5484d,#f5a524,#e9d022,#46a758,#12a5b8,#3e63dd,#8e4ec6,#d6409f,#e5484d)}
 .dots3{display:flex;flex:none}.dots3 i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);margin-inline-start:-7px}
-.demo{--safe-t:0px;--safe-b:0px;height:clamp(190px,calc(100vh - 480px - env(safe-area-inset-top,0px)),430px);border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);background:var(--bg);color:var(--ink);pointer-events:none}
+.demo{--safe-t:0px;--safe-b:0px;height:clamp(150px,calc(100vh - 440px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),430px);border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);background:var(--bg);color:var(--ink);pointer-events:none}
 .demo>div{zoom:.82;height:100%;display:flex;flex-direction:column}
 .demo main{flex:1;min-height:0;overflow:hidden;padding-top:14px}.demo .ring{margin-bottom:12px}.demo .card{margin-bottom:12px}
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
@@ -248,7 +248,8 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .pal i{display:block;height:14px;background:var(--bar)}
 .pal u{display:block;height:11px;margin:6px 6px 0;border-radius:3px;background:var(--card);border:1px solid var(--line)}
 .pal u+u{background:var(--pri);border:0;width:45%}
-#own-seg button{padding:4px;font-size:13px}#own-spec{height:112px}
+#own-seg button{padding:4px;font-size:13px}#own-spec{height:84px}#own-pick{display:grid;gap:14px}
+.slim{display:flex;align-items:center;gap:20px}.slim span{width:78px;flex:none;font-size:14px;font-weight:600}.slim .spec{flex:1;height:30px;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4);cursor:pointer}
 .pal.on{color:var(--ink);font-weight:600}
 .pal.on>span{outline:2.5px solid currentColor;outline-offset:2px}
 .seg button.on{background:var(--card);color:var(--ink)}
@@ -520,6 +521,8 @@ const TX={
  color:['Farbe','Colour','Renk','Couleur','Color','اللون'],
  stdCol:['Standardfarben','Default colours','Standart renkler','Couleurs de base','Colores básicos','الألوان الأساسية'],
  recCol:['Zuletzt gewählt','Recently used','Son kullanılanlar','Dernières utilisées','Usados hace poco','المستخدمة مؤخرًا'],
+ sat:['Sättigung','Saturation','Doygunluk','Saturation','Saturación','التشبع'],
+ lum:['Helligkeit','Brightness','Parlaklık','Luminosité','Brillo','السطوع'],
  spec:['Farbspektrum','Colour spectrum','Renk yelpazesi','Spectre de couleurs','Espectro de colores','طيف الألوان'],
  steps:['Schritte','Steps','Adımlar','Pas','Pasos','الخطوات'],
  stAdd:['Hinzufügen (bis zu 2)','Add (up to 2)','Ekle (en fazla 2)','Ajouter (2 au maximum)','Sumar (hasta 2)','إضافة (حتى 2)'],
@@ -649,18 +652,21 @@ function applyTheme(){
 darkMq.addEventListener('change',()=>applyTheme());
 // Eigene Oberfläche: aus Hintergrund, Leiste und Plus-Taste entstehen alle übrigen Farben.
 // Der wählbare Bereich ist je nach Hell oder Dunkel begrenzt, und Text bleibt immer lesbar (Kontrast 4,5).
-const RANGE={light:{bg:{s:45,hi:97,lo:82},pri:{s:60,hi:46,lo:14},fab:{s:85,hi:78,lo:42}},dark:{bg:{s:35,hi:17,lo:3},pri:{s:65,hi:90,lo:66},fab:{s:85,hi:78,lo:42}}};
+const RANGE={light:{bg:{hi:100,lo:66},pri:{hi:55,lo:0},fab:{hi:96,lo:6}},dark:{bg:{hi:28,lo:0},pri:{hi:100,lo:45},fab:{hi:96,lo:6}}};
 const OWN={light:{bg:'#f2ebe3',pri:'#2c4263',fab:'#ff6f59'},dark:{bg:'#15191f',pri:'#a9c0e6',fab:'#ff6f59'}};
 function contrast(a,b){const l=x=>[1,3,5].reduce((t,i,j)=>{const c=parseInt(x.slice(i,i+2),16)/255;return t+(c<=.03928?c/12.92:((c+.055)/1.055)**2.4)*[.2126,.7152,.0722][j]},0),p=l(a),q=l(b);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05)}
 function ownCss(kind,o){
-  const dk=kind==='dark', [h,s,l0]=toHsl(o.bg), R=RANGE[kind].bg, l=Math.max(R.lo,Math.min(R.hi,l0));
+  const dk=kind==='dark', [h,s,l0]=toHsl(o.bg), R=RANGE[kind].bg;let l=Math.max(R.lo,Math.min(R.hi,l0));
   const c=(d,sat=s)=>toHex(h,Math.min(sat,s||0),Math.max(0,Math.min(100,l+d)));
   const read=(col,on)=>{let [a,b,x]=toHsl(col);while(x>0&&x<100&&on.some(y=>contrast(toHex(a,b,x),y)<4.5))x+=dk?1:-1;return toHex(a,b,Math.max(0,Math.min(100,x)))};
+  const ink=toHex(h,Math.min(s,25),dk?95:12), areas=()=>[0,dk?6:(100-l)*.65,dk?11:-5,dk?3:-5].map(d=>c(d));
+  // Kräftige Hintergründe so weit aufhellen oder abdunkeln, bis Schrift darauf gut lesbar ist
+  while(l>0&&l<100&&areas().some(x=>contrast(ink,x)<5))l+=dk?-1:1;
   const v={bg:c(0),card:dk?c(6):c((100-l)*.65),line:c(dk?14:-10),track:c(dk?11:-5),band:c(dk?3:-5)}, on=[v.bg,v.card,v.track,v.band];
-  v.ink=toHex(h,Math.min(s,25),dk?95:12);v.mute=read(toHex(h,Math.min(s,16),dk?68:36),on);
+  v.ink=ink;v.mute=read(toHex(h,Math.min(s,16),dk?68:36),on);
   v.pri=read(o.pri,dk?on:[...on,'#ffffff']);v.onpri=dk?toHex(h,Math.min(s,30),7):'#ffffff';
   v.bar=dk?c(-3):v.pri;v.onbar=dk?v.ink:'#ffffff';v.danger=read(dk?'#ff8a76':'#b3301c',on);
-  v.fab=o.fab;v.onfab=contrast(o.fab,'#1a0f0c')>=4.5?'#1a0f0c':'#ffffff';v.glow=o.fab+'80';
+  v.fab=o.fab;v.onfab=['#1a0f0c','#ffffff'].find(x=>contrast(o.fab,x)>=4.5)||'#000000';v.glow=o.fab+'80';
   return 'color-scheme:'+kind+';'+Object.entries(v).map(([a,b])=>`--${a}:${b}`).join(';');
 }
 
@@ -1023,18 +1029,31 @@ function demoHtml(){
    <div class="tabs"><nav>${tab('list',T('list'),true)}<button tabindex="-1" class="fab">${ic('plus')}</button>${tab('stats',T('overview'))}${tab('manage',T('routines'))}</nav></div></div>`;
 }
 function openOwn(kind){
-  own={kind,part:'bg',c:{...S.ui.own[kind]}};
+  const c={...S.ui.own[kind]};own={kind,part:'bg',c,hsl:{bg:toHsl(c.bg),pri:toHsl(c.pri),fab:toHsl(c.fab)}};
   openSheet(`<h2>${T('own')}</h2><div class="demo" id="demo" role="img" aria-label="${T('prev')}" inert>${demoHtml()}</div>
-   <div class="seg c3" id="own-seg"></div><div class="spec" id="own-spec" tabindex="0" role="slider" aria-label="${T('spec')}" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></div>${two('data-act="own-save"',T('apply')).replace('data-act="close"','data-act="own-back"')}`);
+   <div class="seg c3" id="own-seg"></div><div id="own-pick"></div>${two('data-act="own-save"',T('apply')).replace('data-act="close"','data-act="own-back"')}`);
   sheetUp=()=>openLook();queueHist();
   $('demo').style.cssText=ownCss(kind,own.c);fit($('demo'));ownPart('bg');
 }
 function ownPart(p){
   own.part=p;const k=own.kind;
   $('own-seg').innerHTML=['bg','pri','fab'].map(x=>`<button data-act="part" data-v="${x}" aria-pressed="${p===x}" class="${p===x?'on':''}">${T(x==='pri'&&k==='dark'?'pPriD':{bg:'pBg',pri:'pPri',fab:'pFab'}[x])}</button>`).join('');
-  // frisches Element, damit alte Lauscher verschwinden
-  const old=$('own-spec'),el=old.cloneNode(false);el.innerHTML='<canvas width="180" height="66"></canvas><i></i>';old.replaceWith(el);
-  spectrum(el,RANGE[k][p],()=>own.c[p],c=>{own.c[p]=c;$('demo').style.cssText=ownCss(k,own.c)});
+  const box=$('own-pick'),R=RANGE[k][p],v=own.hsl[p],span=R.hi-R.lo, slider=(id,l,cls,max,in_='')=>`<div class="spec ${cls}" id="${id}" tabindex="0" role="slider" aria-label="${l}" aria-valuemin="0" aria-valuemax="${max}">${in_}<i></i></div>`;
+  v[2]=Math.max(R.lo,Math.min(R.hi,v[2]));
+  box.innerHTML=slider('own-spec',T('spec'),'',360,'<canvas width="90" height="28"></canvas>')+['sat','lum'].map(x=>`<div class="slim"><span>${T(x)}</span>${slider('own-'+x,T(x),'',100)}</div>`).join('');
+  const F=$('own-spec'),A=$('own-sat'),B=$('own-lum'),g=F.querySelector('canvas').getContext('2d');let drawn=-1;
+  const grad=f=>`linear-gradient(to right,${[0,1,2,3,4,5,6].map(i=>f(i/6)).join()})`;
+  const show=()=>{
+    const [h,s,l]=v,hex=toHex(h,s,l),t=(l-R.lo)/span;
+    if(drawn!==s){drawn=s;for(let x=0;x<90;x++)for(let y=0;y<28;y++){g.fillStyle=toHex(x*4,s,R.hi-span*y/27);g.fillRect(x,y,1,1)}}
+    A.style.background=grad(q=>toHex(h,q*100,l));B.style.background=grad(q=>toHex(h,s,R.lo+span*q));
+    for(const [e,x,y,n] of [[F,h/360,1-t,h],[A,s/100,.5,s],[B,t,.5,t*100]]){const m=e.querySelector('i');m.style.left=x*100+'%';m.style.top=y*100+'%';m.style.background=hex;e.setAttribute('aria-valuenow',Math.round(n))}
+  };
+  const put=(h,s,l)=>{v[0]=Math.max(0,Math.min(359,h));v[1]=Math.max(0,Math.min(100,s));v[2]=Math.max(R.lo,Math.min(R.hi,l));own.c[p]=toHex(...v);$('demo').style.cssText=ownCss(k,own.c);show()};
+  drags(F,(x,y)=>put(x*360,v[1],R.hi-span*y),(x,y)=>put(v[0]+x*8,v[1],v[2]+y*span/16));
+  drags(A,x=>put(v[0],x*100,v[2]),(x,y)=>put(v[0],v[1]+(x||y)*5,v[2]));
+  drags(B,x=>put(v[0],v[1],R.lo+span*x),(x,y)=>put(v[0],v[1],v[2]+(x||y)*span/20));
+  show();
 }
 function setUi(o){Object.assign(S.ui,o);save();applyTheme();render();openLook(true)}
 
@@ -1157,17 +1176,20 @@ function saveForm(){
 /* Farbspektrum: waagerecht Farbton, senkrecht Helligkeit */
 function toHex(h,s,l){s/=100;l/=100;const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
 function toHsl(x){const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;let h=0;if(d)h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return [h*60,d?d/(1-Math.abs(2*l-1))*100:0,l*100]}
+// Ziehen und Pfeiltasten: at(x,y) mit Anteilen von 0 bis 1, step(x,y) mit -1, 0 oder 1
+function drags(el,at,step,end){
+  let drag=false;const go=e=>{const b=el.getBoundingClientRect(),q=n=>Math.max(0,Math.min(1,n));at(q((e.clientX-b.left)/b.width),q((e.clientY-b.top)/b.height))};
+  el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId)}catch(x){}go(e)});
+  el.addEventListener('pointermove',e=>{if(drag)go(e)});
+  for(const n of ['pointerup','pointercancel'])el.addEventListener(n,()=>{if(drag&&end)end();drag=false});
+  el.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();step(...d);if(end)end()});
+}
 function spectrum(el,{s,hi,lo},get,set,end){
   const c=el.querySelector('canvas'),g=c.getContext('2d'),m=el.querySelector('i');
   for(let x=0;x<180;x++)for(let y=0;y<66;y++){g.fillStyle=toHex(x*2,s,hi-(hi-lo)*y/65);g.fillRect(x,y,1,1)}
   const place=()=>{const [h,,l]=toHsl(get());m.style.left=h/360*100+'%';m.style.top=Math.max(0,Math.min(1,(hi-l)/(hi-lo)))*100+'%';m.style.background=get();el.setAttribute('aria-valuenow',Math.round(h))};
   const put=(h,l)=>{set(toHex(Math.max(0,Math.min(359,h)),s,Math.max(lo,Math.min(hi,l))));place()};
-  const at=e=>{const b=el.getBoundingClientRect();put((e.clientX-b.left)/b.width*360,hi-(e.clientY-b.top)/b.height*(hi-lo))};
-  let drag=false;
-  el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId)}catch(x){}at(e)});
-  el.addEventListener('pointermove',e=>{if(drag)at(e)});
-  for(const n of ['pointerup','pointercancel'])el.addEventListener(n,()=>{if(drag&&end)end();drag=false});
-  el.addEventListener('keydown',e=>{const u=(hi-lo)/16,d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,u],ArrowDown:[0,-u]}[e.key];if(!d)return;e.preventDefault();const [h,,l]=toHsl(get());put(h+d[0],l+d[1]);if(end)end()});
+  drags(el,(x,y)=>put(x*360,hi-y*(hi-lo)),(x,y)=>{const [h,,l]=toHsl(get());put(h+x*8,l+y*(hi-lo)/16)},end);
   place();
 }
 const drawSpec=()=>spectrum($('spec'),{s:72,hi:88,lo:22},()=>form.color,c=>{form.color=c;form.picked=true;syncForm()});
