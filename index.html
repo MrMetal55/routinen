@@ -89,6 +89,10 @@ main{padding:18px 16px 0}
 
 .list{display:grid;gap:12px}
 .card{background:var(--card);border-radius:12px;padding:14px;border:1px solid var(--line);display:grid;gap:12px}
+/* Karte in einem sehr blassen Ton der Routinenfarbe */
+.tint{background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 24%,var(--line))}
+.tint .btn:not(.main),.tint .meter,.tint .week u:not(.no){background:color-mix(in srgb,var(--c) 14%,var(--track))}
+.tint .streak,.tint .amt,.tint small,.tint .foot,.tint .facts,.tint .week{color:color-mix(in srgb,var(--mute) 82%,var(--ink))}
 .top{display:flex;align-items:center;gap:12px}
 .title{flex:1}
 .title h3{font-size:18px}
@@ -97,8 +101,12 @@ main{padding:18px 16px 0}
 .streak b{color:var(--ink)}
 .meter{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
 .meter i{display:block;height:100%}
-.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.amt{flex:1 1 auto;font-size:15px;color:var(--mute)}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.amt{flex:1 1 0;min-width:min-content;font-size:15px;line-height:1.25;color:var(--mute)}
+.amt span{white-space:nowrap}
+.ctrl .btns{flex-wrap:nowrap;gap:6px;margin-inline-start:auto}
+@media(max-width:379px){.ctrl .btn{padding-inline:9px;min-width:42px;font-size:15px}}
+.ctrl .tight{gap:5px}.ctrl .tight .btn{padding-inline:7px;min-width:42px;font-size:14px}
 .amt b{font-size:24px;color:var(--ink)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{min-height:44px;min-width:44px;padding:8px 13px;border-radius:10px;background:var(--track);font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -543,6 +551,11 @@ const UN={
  Liter:[['Liter','Liter'],['litre','litres'],['litre','litre'],['litre','litres'],['litro','litros'],['لتر','لترات','لترًا']],
  Schritte:[['Schritt','Schritte'],['step','steps'],['adım','adım'],['pas','pas'],['paso','pasos'],['خطوة','خطوات']]
 };
+// Abkürzungen für die Karte, gleiche Reihenfolge der Sprachen
+const US={
+ Seiten:['S','p','sf','p','pág','ص'],Minuten:['Min','min','dk','min','min','د'],Tage:['Tg','d','gün','j','d','يوم'],Mal:['Mal','x','kez','fois','x','مرة'],
+ Stunden:['Std','h','sa','h','h','س'],Kapitel:['Kap','ch','böl','chap','cap','فصل'],Verse:['V','v','ayet','v','v','آية'],Liter:['L','L','L','L','L','ل'],Schritte:['Schr','st','adım','pas','pas','خطوة']
+};
 const UNITS=Object.keys(UN);
 const WDS=[['Mo','Di','Mi','Do','Fr','Sa','So'],['Mo','Tu','We','Th','Fr','Sa','Su'],['Pt','Sa','Ça','Pe','Cu','Ct','Pz'],['Lu','Ma','Me','Je','Ve','Sa','Di'],['Lu','Ma','Mi','Ju','Vi','Sá','Do'],['ن','ث','ر','خ','ج','س','ح']];
 let L=0, LOC, WD, WDL, PR, DEC;
@@ -563,6 +576,8 @@ function un(u,n){
   const c=PR.select(n);
   return L===5?(c==='few'?f[1]:c==='many'&&f[2]||f[0]):c==='one'?f[0]:f[1];
 }
+// Kurzform; eigene lange Einheiten werden nach vier Buchstaben gekürzt
+function us(u){if(Object.hasOwn(US,u))return US[u][L];const c=[...u];return c.length>5?c.slice(0,4).join('').trim()+'.':u}
 // Eingetippte Einheit: ein bekanntes Wort der aktuellen Sprache wird zum gespeicherten Schlüssel
 function unitKey(s){const l=s.trim().toLocaleLowerCase(LOC);return UNITS.find(u=>UN[u][L].some(f=>f.toLocaleLowerCase(LOC)===l))||s.trim()}
 /* ---------- Hilfen ---------- */
@@ -799,7 +814,7 @@ function setupView(){
 }
 const items=()=>S.onboarded?S.routines:draft().list;
 function manageCard(r,i){
-  return `<div class="card"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${qty(r.goal,r.unit)}${sep()}${daysText(r.days)}</small></div></div>
+  return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${qty(r.goal,r.unit)}${sep()}${daysText(r.days)}</small></div></div>
    <div class="btns"><button class="btn" style="flex:1" data-act="edit" data-v="${r.id}">${ic('pen')}${T('change')}</button><button class="btn" data-act="up" data-v="${i}" aria-label="${esc(T('upA',{n:r.name}))}" ${i?'':'disabled'}>${ic('up')}</button><button class="btn" data-act="ask-del" data-v="${r.id}" aria-label="${esc(T('delA',{n:r.name}))}">${ic('x')}</button></div></div>`;
 }
 
@@ -824,14 +839,14 @@ function card(r){
   const a=amount(r,day), g=cfg(r,day).goal, ok=a>=g, s=streak(r), note=noteOf(r), u=updText(r);
   const simple=!r.add.length&&g<=1;
   const b=(n,l)=>`<button class="btn num" data-act="add" data-v="${r.id}" data-n="${n}" aria-label="${esc(r.name)}: ${l}" ${n<0&&!a?'disabled':''}>${ltr(l)}</button>`;
-  return `<div class="card">
+  return `<div class="card tint" style="--c:${r.color}">
    <div class="top"><span class="tick" style="border-color:${r.color};${ok?`background:${r.color};color:${inkOn(r.color)}`:''}">${ok?ic('check'):''}</span>
     <div class="title"><h3>${nm(r)}</h3><small>${T('goalOf',{g:qty(g,r.unit)})}${sep()}${daysText(cfg(r,day).days)}</small></div>
     ${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
    ${note?`<button class="note" data-act="note" data-v="${r.id}" aria-label="${T('noteEdit')}">${ic('note')}<span><bdi>${esc(note.t)}</bdi><small>${T('noteUntil',{d:T(keyOf(new Date(note.exp))===todayKey()?'today':'tomorrow')})}</small></span></button>`:''}
    <div class="meter"><i style="width:${Math.min(100,a/g*100)}%;background:${r.color}"></i></div>
-   <div class="ctrl"><div class="amt"><b>${fmt(a)}</b> / ${qty(g,r.unit)}</div>
-    <div class="btns">${r.sub?b(-r.sub,'−'+fmt(r.sub)):''}${r.add.map(n=>b(n,'+'+fmt(n))).join('')}${simple?`<button class="btn ${ok?'':'main'}" data-act="toggle" data-v="${r.id}">${T(ok?'undo':'doneB')}</button>`:''}<button class="btn" data-act="amount" data-v="${r.id}" aria-label="${esc(T('enterA',{n:r.name}))}">${ic('pen')}</button></div></div>
+   <div class="ctrl"><div class="amt"><b>${fmt(a)}</b> <span>/ ${fmt(g)} ${esc(us(r.unit))}</span></div>
+    <div class="btns${[r.sub,...r.add].map(n=>n?fmt(n):'').join('').length>=7?' tight':''}">${r.sub?b(-r.sub,'−'+fmt(r.sub)):''}${r.add.map(n=>b(n,'+'+fmt(n))).join('')}${simple?`<button class="btn ${ok?'':'main'}" data-act="toggle" data-v="${r.id}">${T(ok?'undo':'doneB')}</button>`:''}<button class="btn" data-act="amount" data-v="${r.id}" aria-label="${esc(T('enterA',{n:r.name}))}">${ic('pen')}</button></div></div>
    <div class="foot"><span>${u}</span>${note?'':`<button class="link" data-act="note" data-v="${r.id}">${ic('note')}${T('note')}</button>`}</div></div>`;
 }
 
@@ -847,7 +862,7 @@ function statsView(){
    <div class="kpi"><div><b>${q.tot?pct(q.p):'–'}</b><span>${T('k30')}</span></div><div><b>${Math.max(0,...S.routines.map(streak))}</b><span>${T('kRun')}</span></div><div><b>${active}</b><span>${T('kAct')}</span></div></div>
    <h2 class="sec">${T('last7')}</h2>
    <div class="list">${S.routines.map(r=>{const sum=sumOf(r,keys),s=streak(r);
-     return `<div class="card"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${T('in7',{x:qty(sum,r.unit)})}</small></div>${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
+     return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${T('in7',{x:qty(sum,r.unit)})}</small></div>${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
      <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/cfg(r,k).goal);return `<div><u class="${a||due(r,k)?'':'no'}" role="img" aria-label="${WDL[wd(k)]}: ${qty(a,r.unit)}">${a?`<i style="background:${r.color};opacity:${.3+p*.7}"></i>`:''}</u>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||`<div class="empty">${T('noData')}</div>`}</div>
   </main>`;
 }
@@ -924,7 +939,7 @@ function detailView(){
    <div class="card"><div class="hrow"><button class="btn" data-act="month" data-v="-1" aria-label="${T('prevM')}">${ic('left')}</button><h3>${cap(first.toLocaleDateString(LOC,{month:'long',year:'numeric'}))}</h3><button class="btn" data-act="month" data-v="1" aria-label="${T('nextM')}" ${st.month>=t.slice(0,7)?'disabled':''}>${ic('right')}</button></div>
     <div class="cal">${WD.map(w=>`<span>${w}</span>`).join('')}${'<span></span>'.repeat((first.getDay()+6)%7)}${cells}</div>
     <p class="read" id="calread">${calText(st.cal)}</p><p class="hint">${T('calP')}</p></div>
-   ${one?'':`<h2 class="sec">${T('comp')}</h2><div class="list">${rs.map(x=>{const c=rate(keys,[x]),s=sumOf(x,keys);return `<button class="card" style="text-align:start" data-act="one" data-v="${x.id}"><div class="top">${sq(x.color)}<div class="title"><h3>${nm(x)}</h3></div>${ic('right')}</div><div class="facts"><span><b>${c.tot?pct(c.p):'–'}</b>${T('ful')}</span><span><b>${fmt(s)}</b>${esc(un(x.unit,s))}</span><span><b>${streak(x)}</b>${T('runNow')}</span><span><b>${best(x)}</b>${T('longest')}</span></div></button>`}).join('')}</div>`}
+   ${one?'':`<h2 class="sec">${T('comp')}</h2><div class="list">${rs.map(x=>{const c=rate(keys,[x]),s=sumOf(x,keys);return `<button class="card tint" style="text-align:start;--c:${x.color}" data-act="one" data-v="${x.id}"><div class="top">${sq(x.color)}<div class="title"><h3>${nm(x)}</h3></div>${ic('right')}</div><div class="facts"><span><b>${c.tot?pct(c.p):'–'}</b>${T('ful')}</span><span><b>${fmt(s)}</b>${esc(un(x.unit,s))}</span><span><b>${streak(x)}</b>${T('runNow')}</span><span><b>${best(x)}</b>${T('longest')}</span></div></button>`}).join('')}</div>`}
   </main>`;
 }
 
