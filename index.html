@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root{--fab:#ff6f59;--onfab:#2b0a04;--glow:#ff6f5980;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
 /* Farbwelten: jede gehört fest zu Hell oder Dunkel */
 :root,[data-t=klar]{color-scheme:light;--bg:#f3f3f2;--card:#ffffff;--ink:#141414;--mute:#5f5f5d;--line:#dededb;--track:#e8e8e6;--band:#e9e9e7;--pri:#141414;--onpri:#ffffff;--bar:#141414;--onbar:#ffffff;--danger:#b3301c}
 [data-t=creme]{color-scheme:light;--bg:#faf4e6;--card:#fffdf6;--ink:#2c2416;--mute:#6c5f48;--line:#e8dec7;--track:#f0e7d2;--band:#f2e9d4;--pri:#5b4423;--onpri:#fffaf0;--bar:#4f3c20;--onbar:#fdf6e6;--danger:#b3301c}
@@ -55,8 +55,13 @@ svg{display:block}
 #shell{position:fixed;inset:0;display:flex;flex-direction:column}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
 #under{position:absolute;inset:0;overflow:hidden;background:var(--bg);opacity:.8}
-#scroll.drag{box-shadow:0 0 24px rgba(0,0,0,.35)}
-#scroll{position:absolute;inset:0;z-index:1;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#page.drag{box-shadow:0 0 24px rgba(0,0,0,.35)}
+#page{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;background:var(--bg)}
+/* Die Titelleiste steht fest, nur der Inhalt darunter scrollt, ohne Nachfedern über das Ende hinaus */
+#top{flex:none;position:sticky;top:0;z-index:2;background:var(--bar);min-height:var(--safe-t);box-shadow:0 1px 0 var(--line)}
+#top .bar{max-width:640px;margin:0 auto}
+.warn.show~#stage{--safe-t:0px}
+#scroll{flex:1;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 #shell.lock #scroll{overflow:hidden}
 .app{max-width:640px;margin:0 auto;padding-bottom:36px}
 .bar{background:var(--bar);color:var(--onbar);padding:calc(8px + var(--safe-t)) 8px 8px;display:flex;align-items:center;gap:4px;min-height:calc(60px + var(--safe-t))}
@@ -120,7 +125,7 @@ main{padding:18px 16px 0}
 #tabs button{flex:1;height:52px;display:grid;place-items:center;align-content:center;font-size:13px;color:var(--mute);gap:2px;font-weight:500}
 #tabs .ic{width:24px;height:24px}
 #tabs button.on{color:var(--pri)}
-#tabs .fab{flex:none;width:56px;height:56px;border-radius:18px;background:#ff6f59;color:#2b0a04;margin:-22px 10px 0;box-shadow:0 6px 20px rgba(255,111,89,.5)}
+#tabs .fab{flex:none;width:56px;height:56px;border-radius:18px;background:var(--fab);color:var(--onfab);margin:-22px 10px 0;box-shadow:0 6px 20px var(--glow)}
 
 /* Fenster von unten */
 .veil{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s;touch-action:none}
@@ -181,7 +186,8 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .numrow span{font-size:17px;color:var(--mute);flex:none;max-width:45%;overflow-wrap:anywhere}
 
 /* Einrichtung */
-.hero{background:var(--bar);color:var(--onbar);padding:calc(24px + var(--safe-t)) 20px 24px}
+.hero{background:var(--bar);color:var(--onbar);padding:24px 20px}
+#under .hero{padding-top:calc(24px + var(--safe-t))}
 .hero h1{font-size:30px;margin:18px 0 8px}
 .hero p{opacity:.85;max-width:32em}
 .steps{display:flex;gap:6px}
@@ -215,6 +221,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .pal i{display:block;height:14px;background:var(--bar)}
 .pal u{display:block;height:11px;margin:6px 6px 0;border-radius:3px;background:var(--card);border:1px solid var(--line)}
 .pal u+u{background:var(--pri);border:0;width:45%}
+.specs{display:grid;gap:10px}.specs .seg{grid-template-columns:repeat(3,minmax(0,1fr))}.specs .seg button{padding:4px;font-size:13px}
 .pal.on{color:var(--ink);font-weight:600}
 .pal.on>span{outline:2.5px solid currentColor;outline-offset:2px}
 .seg button.on{background:var(--card);color:var(--ink)}
@@ -273,13 +280,13 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}#splash{animation:bail 0s 7s forwards!important}}</style>
 <script>
 // Farbwelt schon vor dem ersten Bild setzen, damit nichts aufblitzt
-try{const u=(JSON.parse(localStorage.getItem('routinen-v1'))||{}).ui||{},d=u.mode==='dark'||(u.mode!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.t=d?u.dark||'schwarz':u.light||'klar'}catch(e){}
+try{const u=(JSON.parse(localStorage.getItem('routinen-v1'))||{}).ui||{},d=u.mode==='dark'||(u.mode!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.t=d?u.dark||'schwarz':u.light||'klar';const c=document.documentElement;if(c.dataset.t==='eigen')c.style.cssText=u.css[d?'dark':'light']}catch(e){}
 </script>
 </head>
 <body>
 <div id="shell">
   <div class="warn" id="warn" role="alert"><span id="warn-t"></span><button id="warn-b" data-act="export"></button></div>
-  <div id="stage"><div id="scroll"><div id="root"></div></div><div id="under" inert hidden></div></div>
+  <div id="stage"><div id="page"><div id="top"></div><div id="scroll"><div id="root"></div></div></div><div id="under" inert hidden></div></div>
   <div id="tabs"></div>
 </div>
 <div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -458,7 +465,12 @@ const TX={
  calP:['Je kräftiger die Farbe, desto mehr hast du geschafft.','The stronger the colour, the more you got done.','Renk ne kadar koyuysa o kadar çok tamamladın.','Plus la couleur est forte, plus tu en as fait.','Cuanto más intenso el color, más has hecho.','كلما كان اللون أقوى، كان إنجازك أكبر.'],
  comp:['Alle Routinen im Vergleich','Routines compared','Rutin karşılaştırması','Comparaison des routines','Comparación de rutinas','مقارنة العادات'],
  runNow:['aktuelle Serie','current streak','güncel seri','série en cours','racha actual','السلسلة الحالية'],
- look:['Aussehen','Appearance','Görünüm','Apparence','Apariencia','المظهر'],
+ ui:['Benutzeroberfläche','Interface','Arayüz','Interface','Interfaz','الواجهة'],
+ own:['Eigene','Custom','Özel','Perso','Propio','مخصص'],
+ pBg:['Hintergrund','Background','Arka plan','Fond','Fondo','الخلفية'],
+ pPri:['Leiste und Knöpfe','Bar and buttons','Çubuk ve düğmeler','Barre et boutons','Barra y botones','الشريط والأزرار'],
+ pPriD:['Knöpfe','Buttons','Düğmeler','Boutons','Botones','الأزرار'],
+ pFab:['Plus-Taste','Plus button','Artı düğmesi','Bouton plus','Botón más','زر الإضافة'],
  auto:['Automatisch','Automatic','Otomatik','Auto','Automático','تلقائي'],
  light:['Hell','Light','Açık','Clair','Claro','فاتح'],
  dark:['Dunkel','Dark','Koyu','Sombre','Oscuro','داكن'],
@@ -589,10 +601,27 @@ function defBtns(goal){if(!(goal>1))return {add:[],sub:0};const n=goal<20?1:Math
 const darkMq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>S.ui.mode==='dark'||(S.ui.mode==='auto'&&darkMq.matches);
 function applyTheme(){
-  const h=document.documentElement;h.dataset.t=isDark()?S.ui.dark:S.ui.light;
+  const h=document.documentElement,k=isDark()?'dark':'light';h.dataset.t=S.ui[k];
+  h.style.cssText=S.ui[k]==='eigen'?S.ui.css[k]:'';
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(h).getPropertyValue('--bar').trim();
 }
 darkMq.addEventListener('change',()=>applyTheme());
+// Eigene Oberfläche: aus Hintergrund, Leiste und Plus-Taste entstehen alle übrigen Farben.
+// Der wählbare Bereich ist je nach Hell oder Dunkel begrenzt, und Text bleibt immer lesbar (Kontrast 4,5).
+const RANGE={light:{bg:{s:45,hi:97,lo:82},pri:{s:60,hi:46,lo:14},fab:{s:85,hi:78,lo:42}},dark:{bg:{s:35,hi:17,lo:3},pri:{s:65,hi:90,lo:66},fab:{s:85,hi:78,lo:42}}};
+const OWN={light:{bg:'#f2ebe3',pri:'#2c4263',fab:'#ff6f59'},dark:{bg:'#15191f',pri:'#a9c0e6',fab:'#ff6f59'}};
+function contrast(a,b){const l=x=>[1,3,5].reduce((t,i,j)=>{const c=parseInt(x.slice(i,i+2),16)/255;return t+(c<=.03928?c/12.92:((c+.055)/1.055)**2.4)*[.2126,.7152,.0722][j]},0),p=l(a),q=l(b);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05)}
+function ownCss(kind,o){
+  const dk=kind==='dark', [h,s,l0]=toHsl(o.bg), R=RANGE[kind].bg, l=Math.max(R.lo,Math.min(R.hi,l0));
+  const c=(d,sat=s)=>toHex(h,Math.min(sat,s||0),Math.max(0,Math.min(100,l+d)));
+  const read=(col,on)=>{let [a,b,x]=toHsl(col);while(x>0&&x<100&&on.some(y=>contrast(toHex(a,b,x),y)<4.5))x+=dk?1:-1;return toHex(a,b,Math.max(0,Math.min(100,x)))};
+  const v={bg:c(0),card:dk?c(6):c((100-l)*.65),line:c(dk?14:-10),track:c(dk?11:-5),band:c(dk?3:-5)}, on=[v.bg,v.card,v.track,v.band];
+  v.ink=toHex(h,Math.min(s,25),dk?95:12);v.mute=read(toHex(h,Math.min(s,16),dk?68:36),on);
+  v.pri=read(o.pri,dk?on:[...on,'#ffffff']);v.onpri=dk?toHex(h,Math.min(s,30),7):'#ffffff';
+  v.bar=dk?c(-3):v.pri;v.onbar=dk?v.ink:'#ffffff';v.danger=read(dk?'#ff8a76':'#b3301c',on);
+  v.fab=o.fab;v.onfab=contrast(o.fab,'#1a0f0c')>=4.5?'#1a0f0c':'#ffffff';v.glow=o.fab+'80';
+  return 'color-scheme:'+kind+';'+Object.entries(v).map(([a,b])=>`--${a}:${b}`).join(';');
+}
 
 /* ---------- Daten ---------- */
 let persisted=null, memo=new Map();
@@ -627,7 +656,9 @@ function normalize(s){
   o.recent=(Array.isArray(s.recent)?s.recent:[]).filter(isCol).slice(0,6);
   o.user=s.user&&s.user.name?{name:String(s.user.name),since:isDay(s.user.since)?s.user.since:todayKey()}:null;
   const u=obj(s.ui), old=s.onboarded||o.routines.length;
-  o.ui={mode:['auto','light','dark'].includes(u.mode)?u.mode:'auto',light:LIGHTS.includes(u.light)?u.light:'klar',dark:DARKS.includes(u.dark)?u.dark:'schwarz',lang:LANGS.includes(u.lang)?u.lang:old?'de':detect()};
+  o.ui={mode:['auto','light','dark'].includes(u.mode)?u.mode:'auto',light:[...LIGHTS,'eigen'].includes(u.light)?u.light:'klar',dark:[...DARKS,'eigen'].includes(u.dark)?u.dark:'schwarz',lang:LANGS.includes(u.lang)?u.lang:old?'de':detect()};
+  const ow=obj(u.own);o.ui.own={};o.ui.css={};
+  for(const k of ['light','dark']){const w=obj(ow[k]);o.ui.own[k]={};for(const p of ['bg','pri','fab'])o.ui.own[k][p]=isCol(w[p])?w[p]:OWN[k][p];o.ui.css[k]=ownCss(k,o.ui.own[k])}
   if(s.draft)o.draft={step:[1,2,3].includes(s.draft.step)?s.draft.step:1,name:String(s.draft.name||''),list:recs(s.draft.list)};
   return o;
 }
@@ -640,7 +671,7 @@ function load(){
     try{localStorage.setItem(KEY+'-defekt',raw)}catch(e){}
     warn(T('wBroken'),false);
   }
-  return blank();
+  return normalize(blank());
 }
 function save(){
   memo.clear();
@@ -729,6 +760,7 @@ function render(){
   dirty=false;
   const setup=inSetup(), y=$('scroll').scrollTop;
   $('root').innerHTML=setup?setupView():pageHtml(view);
+  const head=$('root').querySelector('header');$('top').replaceChildren(...(head?[head]:[]));
   $('tabs').innerHTML=setup?'':tabbar();document.documentElement.classList.toggle('setup',setup);
   $('scroll').scrollTop=y;queueHist();
 }
@@ -904,21 +936,35 @@ function manageView(){
   </main>`;
 }
 function settingsView(){
-  const u=S.ui, cur=isDark()?u.dark:u.light;
-  const pal=(list,kind)=>`<div class="pals" role="group">${list.map(x=>`<button class="pal ${u[kind]===x?'on':''}" aria-pressed="${u[kind]===x}" data-act="pal-${kind}" data-v="${x}"><span data-t="${x}" aria-hidden="true"><i></i><u></u><u></u></span>${TH[x][L]}</button>`).join('')}</div>`;
-  const pals=u.mode==='auto'?`<span class="sub">${T('light')}</span>${pal(LIGHTS,'light')}<span class="sub">${T('dark')}</span>${pal(DARKS,'dark')}<p class="hint">${T('autoP')}</p>`:u.mode==='dark'?pal(DARKS,'dark'):pal(LIGHTS,'light');
   return bar(T('settings'),backBtn('manage'))+`<main>
    <div class="rows"><button class="frow" data-act="rename" aria-label="${T('nEdit')}"><span>${T('nameR')}</span><span class="val"><bdi>${esc(S.user.name)}</bdi></span>${ic('right')}</button>
-    <label class="frow"><span>${T('lang')}</span>${langSel('')}${ic('down')}</label></div>
-   <h2 class="sec">${T('look')}</h2>
-   <div class="card"><div class="seg c3">${['auto','light','dark'].map(m=>`<button data-act="mode" data-v="${m}" aria-pressed="${u.mode===m}" class="${u.mode===m?'on':''}">${T(m)}</button>`).join('')}</div>${pals}</div>
+    <label class="frow"><span>${T('lang')}</span>${langSel('')}${ic('down')}</label>
+    <button class="frow" data-act="look"><span>${T('ui')}</span><span class="val">${themeName(S.ui[isDark()?'dark':'light'])}</span>${ic('right')}</button></div>
    <h2 class="sec">${T('bkH')}</h2>
    <div class="card"><p class="hint">${T('bkP')}</p><p class="hint"><b>${backupText()}</b></p><p class="hint" id="persist">${persistText()}</p>
     <div class="row"><button class="btn" data-act="export">${T('bkCopy')}</button><button class="btn" data-act="import">${T('bkPaste')}</button></div></div>
    <button class="danger" style="margin-top:14px" data-act="reset">${T('reset')}</button>
   </main>`;
 }
-function setUi(o){Object.assign(S.ui,o);save();applyTheme();render()}
+const themeName=x=>x==='eigen'?T('own'):TH[x][L];
+/* Fenster "Benutzeroberfläche" */
+const part={light:'bg',dark:'bg'};
+function openLook(keep){
+  const u=S.ui, y=sheet.scrollTop;
+  const pal=(list,kind)=>`<div class="pals">${[...list,'eigen'].map(x=>`<button class="pal ${u[kind]===x?'on':''}" aria-pressed="${u[kind]===x}" data-act="pal-${kind}" data-v="${x}"><span ${x==='eigen'?`data-own="${kind}" style="${u.css[kind]}"`:`data-t="${x}"`} aria-hidden="true"><i></i><u></u><u></u></span>${themeName(x)}</button>`).join('')}</div>${u[kind]!=='eigen'?'':`<div class="specs"><div class="seg">${['bg','pri','fab'].map(p=>`<button data-act="part" data-v="${kind} ${p}" aria-pressed="${part[kind]===p}" class="${part[kind]===p?'on':''}">${T(p==='pri'&&kind==='dark'?'pPriD':{bg:'pBg',pri:'pPri',fab:'pFab'}[p])}</button>`).join('')}</div><div class="spec" data-kind="${kind}" tabindex="0" role="slider" aria-label="${T('spec')}" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><canvas width="180" height="66"></canvas><i></i></div></div>`}`;
+  const html=`<h2>${T('ui')}</h2><div class="seg c3">${['auto','light','dark'].map(m=>`<button data-act="mode" data-v="${m}" aria-pressed="${u.mode===m}" class="${u.mode===m?'on':''}">${T(m)}</button>`).join('')}</div>
+   ${u.mode==='auto'?`<p class="hint">${T('autoP')}</p><span class="sub" style="display:block">${T('light')}</span>${pal(LIGHTS,'light')}<span class="sub" style="display:block">${T('dark')}</span>${pal(DARKS,'dark')}`:u.mode==='dark'?pal(DARKS,'dark'):pal(LIGHTS,'light')}
+   <button class="big" data-act="close">${T('ready')}</button>`;
+  if(keep){sheet.innerHTML=html;sheet.scrollTop=y}else openSheet(html);
+  sheet.querySelectorAll('.spec').forEach(el=>{
+    const k=el.dataset.kind,p=part[k];
+    spectrum(el,RANGE[k][p],()=>S.ui.own[k][p],c=>{
+      S.ui.own[k][p]=c;S.ui.css[k]=ownCss(k,S.ui.own[k]);applyTheme();
+      sheet.querySelector(`[data-own=${k}]`).style.cssText=S.ui.css[k];
+    },save);
+  });
+}
+function setUi(o){Object.assign(S.ui,o);save();applyTheme();render();openLook(true)}
 
 /* ---------- Fenster ---------- */
 const veil=$('veil'), sheet=$('sheet');
@@ -980,8 +1026,7 @@ function syncForm(){
   sheet.querySelectorAll('[data-act=unit]').forEach(b=>{const on=b.dataset.v===form.unit;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   sheet.querySelectorAll('[data-act=day]').forEach(b=>{const on=form.days.includes(+b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   sheet.querySelectorAll('[data-act=color]').forEach(b=>b.classList.toggle('on',b.dataset.v.toLowerCase()===form.color.toLowerCase()));
-  const [h,,l]=toHsl(form.color), m=$('spec').querySelector('i');
-  m.style.left=h/360*100+'%';m.style.top=Math.max(0,Math.min(1,(88-l)/66))*100+'%';m.style.background=form.color;$('spec').setAttribute('aria-valuenow',Math.round(h));
+  const m=$('spec').querySelector('i'),[h,,l]=toHsl(form.color);m.style.left=h/360*100+'%';m.style.top=Math.max(0,Math.min(1,(88-l)/66))*100+'%';m.style.background=form.color;
 }
 // Schritte: Vorschläge passend zum Ziel, dazu eigene Zahlen
 function syncSteps(g){
@@ -1040,17 +1085,21 @@ function saveForm(){
 /* Farbspektrum: waagerecht Farbton, senkrecht Helligkeit */
 function toHex(h,s,l){s/=100;l/=100;const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
 function toHsl(x){const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;let h=0;if(d)h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return [h*60,d?d/(1-Math.abs(2*l-1))*100:0,l*100]}
-function drawSpec(){
-  const el=$('spec'),c=el.querySelector('canvas'),g=c.getContext('2d');
-  for(let x=0;x<180;x++)for(let y=0;y<66;y++){g.fillStyle=toHex(x*2,72,88-y);g.fillRect(x,y,1,1)}
-  const set=(h,l)=>{form.color=toHex(Math.max(0,Math.min(359,h)),72,Math.max(22,Math.min(88,l)));form.picked=true;syncForm()};
-  const at=e=>{const b=el.getBoundingClientRect();set((e.clientX-b.left)/b.width*360,88-(e.clientY-b.top)/b.height*66)};
+function spectrum(el,{s,hi,lo},get,set,end){
+  const c=el.querySelector('canvas'),g=c.getContext('2d'),m=el.querySelector('i');
+  for(let x=0;x<180;x++)for(let y=0;y<66;y++){g.fillStyle=toHex(x*2,s,hi-(hi-lo)*y/65);g.fillRect(x,y,1,1)}
+  const place=()=>{const [h,,l]=toHsl(get());m.style.left=h/360*100+'%';m.style.top=Math.max(0,Math.min(1,(hi-l)/(hi-lo)))*100+'%';m.style.background=get();el.setAttribute('aria-valuenow',Math.round(h))};
+  const put=(h,l)=>{set(toHex(Math.max(0,Math.min(359,h)),s,Math.max(lo,Math.min(hi,l))));place()};
+  const at=e=>{const b=el.getBoundingClientRect();put((e.clientX-b.left)/b.width*360,hi-(e.clientY-b.top)/b.height*(hi-lo))};
   let drag=false;
   el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId)}catch(x){}at(e)});
   el.addEventListener('pointermove',e=>{if(drag)at(e)});
-  for(const n of ['pointerup','pointercancel'])el.addEventListener(n,()=>{drag=false});
-  el.addEventListener('keydown',e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,4],ArrowDown:[0,-4]}[e.key];if(!d)return;e.preventDefault();const [h,,l]=toHsl(form.color);set(h+d[0],l+d[1])});
+  for(const n of ['pointerup','pointercancel'])el.addEventListener(n,()=>{if(drag&&end)end();drag=false});
+  el.addEventListener('keydown',e=>{const u=(hi-lo)/16,d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,u],ArrowDown:[0,-u]}[e.key];if(!d)return;e.preventDefault();const [h,,l]=toHsl(get());put(h+d[0],l+d[1]);if(end)end()});
+  place();
 }
+const drawSpec=()=>spectrum($('spec'),{s:72,hi:88,lo:22},()=>form.color,c=>{form.color=c;form.picked=true;syncForm()});
+
 /* Zahl direkt eingeben, Notiz, Name */
 function openAmount(r){
   target=r;const g=cfg(r,day).goal;
@@ -1140,7 +1189,7 @@ addEventListener('popstate',e=>{
   queueHist();
 });
 let sw=null, swBusy=false;
-const under=$('under'), page=$('scroll');
+const under=$('under'), page=$('page');
 document.addEventListener('touchstart',e=>{
   if(sw&&sw.on)swEnd(false);
   sw=null;if(!isIOS()||swBusy||e.touches.length!==1||!$('splash').hidden&&!$('splash').classList.contains('out'))return;
@@ -1203,6 +1252,7 @@ const ACT={
   'del-note':()=>{delete S.notes[target.id];save();closeSheet();render()},
   rename:openRename,
   'save-name':()=>{const n=$('r-in').value.trim();if(!n){$('r-err').textContent=T('eWho');return}S.user.name=n;save();closeSheet();render()},
+  look:()=>openLook(), part:v=>{const [k,p]=v.split(' ');part[k]=p;openLook(true)},
   mode:v=>setUi({mode:v}), 'pal-light':v=>setUi({light:v}), 'pal-dark':v=>setUi({dark:v}),
   'step-add':v=>pickStep('add',+v), 'step-sub':v=>pickStep('sub',+v), own:ownStep,
   fold, close:closeSheet, 'save-form':saveForm,
@@ -1262,6 +1312,9 @@ for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>e
 document.addEventListener('touchmove',e=>{
   if(!e.cancelable)return;
   if(e.touches.length>1)return e.preventDefault();
+  // Auf den Leisten und bei kurzem Inhalt gibt es nichts zu scrollen, also auch nichts zu verschieben
+  const sc=$('scroll');
+  if(!veil.classList.contains('show')&&(!sc.contains(e.target)||sc.scrollHeight<=sc.clientHeight))return e.preventDefault();
   if(veil.classList.contains('show')&&!e.target.closest('textarea')&&(!sheet.contains(e.target)||sheet.scrollHeight<=sheet.clientHeight))e.preventDefault();
 },{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -1302,7 +1355,7 @@ function splash(ms=1500){
   void s.offsetWidth;s.hidden=false;void s.offsetWidth;s.style.transition='';document.documentElement.classList.add('sp');
   const leave=()=>{
     clearTimeout(spTimer);s.onclick=null;
-    const head=$('root').querySelector('header,.hero'), b=head?head.getBoundingClientRect().bottom:0, r=$('root');
+    const head=$('root').querySelector('.hero')||$('top'), b=head?head.getBoundingClientRect().bottom:0, r=$('root');
     r.classList.remove('enter','reveal');void r.offsetWidth;r.classList.add('reveal');
     document.documentElement.classList.remove('sp');
     s.classList.add('out');s.style.clipPath=`inset(0 0 ${Math.max(0,innerHeight-b)}px 0)`;
