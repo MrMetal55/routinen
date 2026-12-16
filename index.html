@@ -109,12 +109,12 @@ main{padding:18px 16px 0}
 
 /* Navigation */
 #tabs:empty{display:none}
-#tabs{background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-b));position:relative;z-index:5;flex:none}
+#tabs{background:var(--card);border-top:1px solid var(--line);padding:4px 8px max(4px,calc(var(--safe-b) - 16px));position:relative;z-index:5;flex:none}
 #tabs nav{display:flex;max-width:640px;margin:0 auto;align-items:center}
 #tabs button{flex:1;height:52px;display:grid;place-items:center;align-content:center;font-size:13px;color:var(--mute);gap:2px;font-weight:500}
 #tabs .ic{width:24px;height:24px}
 #tabs button.on{color:var(--pri)}
-#tabs .fab{flex:none;width:52px;height:46px;border-radius:12px;background:var(--pri);color:var(--onpri);margin-inline:8px}
+#tabs .fab{flex:none;width:56px;height:56px;border-radius:18px;background:#ff6f59;color:#2b0a04;margin:-22px 10px 0;box-shadow:0 6px 20px rgba(255,111,89,.5)}
 
 /* Fenster von unten */
 .veil{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s;touch-action:none}
@@ -732,7 +732,7 @@ function go(v,quiet){
 }
 function tabbar(){
   const b=(v,l,i,sub)=>{const on=view===v||view===sub;return `<button class="${on?'on':''}" ${on?'aria-current="page"':''} data-act="tab" data-v="${v}">${ic(i)}${l}</button>`};
-  return `<nav>${b('list',T('list'),'list')}${b('stats',T('overview'),'stats','detail')}${b('manage',T('routines'),'manage','settings')}<button class="fab" data-act="new" aria-label="${T('newR')}">${ic('plus')}</button></nav>`;
+  return `<nav>${b('list',T('list'),'list')}<button class="fab" data-act="new" aria-label="${T('newR')}">${ic('plus')}</button>${b('stats',T('overview'),'stats','detail')}${b('manage',T('routines'),'manage','settings')}</nav>`;
 }
 const bar=(h,left='',right='')=>`<header class="bar">${left}<h1>${h}</h1>${right}</header>`;
 const backBtn=v=>`<button class="hbtn" data-act="tab" data-v="${v}" aria-label="${T('back')}">${ic('left')}</button>`;
