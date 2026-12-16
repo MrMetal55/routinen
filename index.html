@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Routinen</title>
 <meta name="description" content="Eigene Routinen mit selbst gewählten Zielen, Einheiten und Schritten.">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -58,8 +58,11 @@ svg{display:block}
 #page.drag{box-shadow:0 0 24px rgba(0,0,0,.35)}
 #page{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;background:var(--bg)}
 /* Die Titelleiste steht fest, nur der Inhalt darunter scrollt, ohne Nachfedern über das Ende hinaus */
-#top{flex:none;position:sticky;top:0;z-index:2;background:var(--bar);min-height:var(--safe-t);box-shadow:0 1px 0 var(--line)}
-#top .bar{max-width:640px;margin:0 auto}
+#top{flex:none;position:sticky;top:0;z-index:2;background:#000 linear-gradient(#000,var(--bar));min-height:var(--safe-t);box-shadow:0 1px 0 var(--line)}
+#top .bar{max-width:640px;margin:0 auto;background:none}
+/* Oben läuft die Leiste immer ins Schwarze, in jeder Farbwelt */
+html.setup #top{background:#000;box-shadow:none}
+#under .bar{background:#000 linear-gradient(#000,var(--bar))}
 .warn.show~#stage{--safe-t:0px}
 #scroll{flex:1;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 #shell.lock #scroll{overflow:hidden}
@@ -101,13 +104,15 @@ main{padding:18px 16px 0}
 .streak b{color:var(--ink)}
 .meter{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
 .meter i{display:block;height:100%}
-.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.amt{flex:1 1 0;min-width:min-content;font-size:15px;line-height:1.25;color:var(--mute)}
-.amt span{white-space:nowrap}
-.ctrl .btns{flex-wrap:nowrap;gap:6px;margin-inline-start:auto}
-@media(max-width:379px){.ctrl .btn{padding-inline:9px;min-width:42px;font-size:15px}}
-.ctrl .tight{gap:5px}.ctrl .tight .btn{padding-inline:7px;min-width:42px;font-size:14px}
-.amt b{font-size:24px;color:var(--ink)}
+.ctrl{display:flex;align-items:center;gap:8px}
+.amt{flex:1 1 0;overflow:hidden;white-space:nowrap;font-size:15px;line-height:1.25;color:var(--mute)}
+.ctrl .btns{flex:none;flex-wrap:nowrap;gap:6px}
+/* Wird es eng: erst schmalere Knöpfe, dann ohne Ziel (steht schon oben), dann kleinste Knöpfe */
+.ctrl.f1 .btns{gap:5px}.ctrl.f1 .btn{padding-inline:7px;min-width:42px;font-size:14px}
+.ctrl.f2 .g,.ctrl.f4 .u{display:none}
+.ctrl.f3 .btns{gap:4px}.ctrl.f3 .btn{padding-inline:4px;min-width:40px;font-size:12px}
+.list .card .title small.one,.foot>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foot>span{flex:1}.foot .link{flex:none}
+.amt b{font-size:1.6em;color:var(--ink)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{min-height:44px;min-width:44px;padding:8px 13px;border-radius:10px;background:var(--track);font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:active,.big:active,.chip:active{transform:scale(.97)}
@@ -194,7 +199,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .numrow span{font-size:17px;color:var(--mute);flex:none;max-width:45%;overflow-wrap:anywhere}
 
 /* Einrichtung */
-.hero{background:var(--bar);color:var(--onbar);padding:24px 20px}
+.hero{background:#000 linear-gradient(#000,var(--bar));color:var(--onbar);padding:24px 20px}
 #under .hero{padding-top:calc(24px + var(--safe-t))}
 .hero h1{font-size:30px;margin:18px 0 8px}
 .hero p{opacity:.85;max-width:32em}
@@ -272,7 +277,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .toast.show{opacity:1}
 
 /* Ladebildschirm; "bail" blendet ihn im Notfall auch ohne Skript aus */
-#splash{position:fixed;inset:0;z-index:40;background:var(--bar);color:var(--onbar);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;clip-path:inset(0 0 0 0);animation:bail 0s 7s forwards}
+#splash{position:fixed;inset:0;z-index:40;background:linear-gradient(#000,var(--bar) calc(60px + var(--safe-t)));color:var(--onbar);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;clip-path:inset(0 0 0 0);animation:bail 0s 7s forwards}
 @keyframes bail{to{visibility:hidden}}
 #splash[hidden]{display:none}
 #splash h2{font-size:38px;animation:rise .5s .05s both}
@@ -513,6 +518,7 @@ const TX={
  eUnit:['Wähle eine Einheit oder gib eine eigene ein.','Choose a unit or enter your own.','Bir birim seç veya kendi birimini yaz.','Choisis une unité ou entre la tienne.','Elige una unidad o escribe la tuya.','اختر وحدة أو اكتب وحدتك الخاصة.'],
  eDays:['Wähle mindestens einen Tag.','Choose at least one day.','En az bir gün seç.','Choisis au moins un jour.','Elige al menos un día.','اختر يومًا واحدًا على الأقل.'],
  eStep:['Ein Schritt muss eine Zahl größer als 0 sein.','A step must be a number greater than 0.','Adım 0’dan büyük bir sayı olmalı.','Un pas doit être un nombre supérieur à 0.','Un paso debe ser un número mayor que 0.','يجب أن تكون الخطوة رقمًا أكبر من 0.'],
+ eStep100:['Ein Schritt darf höchstens 100 sein. Größere Mengen gibst du über den Stift ein.','A step can be 100 at most. Enter larger amounts with the pencil.','Bir adım en fazla 100 olabilir. Daha büyük miktarları kalemle gir.','Un pas peut être de 100 au maximum. Saisis les quantités plus grandes avec le crayon.','Un paso puede ser de 100 como máximo. Introduce cantidades mayores con el lápiz.','أقصى خطوة هي 100. أدخل الكميات الأكبر عبر القلم.'],
  eNum:['Gib eine Zahl ein, zum Beispiel {a} oder {b}.','Enter a number, for example {a} or {b}.','Bir sayı gir, örneğin {a} veya {b}.','Entre un nombre, par exemple {a} ou {b}.','Escribe un número, por ejemplo {a} o {b}.','أدخل رقمًا، مثلًا {a} أو {b}.'],
  eWho:['Gib einen Namen ein.','Enter a name.','Bir ad yaz.','Entre un nom.','Escribe un nombre.','اكتب اسمًا.'],
  count:['Anzahl','Amount','Miktar','Quantité','Cantidad','العدد'],
@@ -610,7 +616,8 @@ function num(s){
 function daysText(d){const n=L===5?WDL:WD;return d.length===7?T('daily'):d.join()==='0,1,2,3,4'?n[0]+'–'+n[4]:d.join()==='5,6'?n[5]+' + '+n[6]:d.map(x=>n[x]).join(sep())}
 function inkOn(hex){const [r,g,b]=[1,3,5].map(i=>{const c=parseInt(hex.slice(i,i+2),16)/255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.3?'#10201a':'#fff'}
 const sq=c=>`<i class="sq" style="background:${c}"></i>`;
-function defBtns(goal){if(!(goal>1))return {add:[],sub:0};const n=goal<20?1:Math.round(goal/10);return {add:[n],sub:n}}
+const MAXSTEP=100;
+function defBtns(goal){if(!(goal>1))return {add:[],sub:0};const n=goal<20?1:Math.min(MAXSTEP,Math.round(goal/10));return {add:[n],sub:n}}
 
 /* ---------- Aussehen ---------- */
 const darkMq=matchMedia('(prefers-color-scheme:dark)');
@@ -618,7 +625,7 @@ const isDark=()=>S.ui.mode==='dark'||(S.ui.mode==='auto'&&darkMq.matches);
 function applyTheme(){
   const h=document.documentElement,k=isDark()?'dark':'light';h.dataset.t=S.ui[k];
   h.style.cssText=S.ui[k]==='eigen'?S.ui.css[k]:'';
-  document.querySelector('meta[name=theme-color]').content=getComputedStyle(h).getPropertyValue('--bar').trim();
+  document.querySelector('meta[name=theme-color]').content='#000000';
 }
 darkMq.addEventListener('change',()=>applyTheme());
 // Eigene Oberfläche: aus Hintergrund, Leiste und Plus-Taste entstehen alle übrigen Farben.
@@ -656,8 +663,8 @@ function normalize(s){
     const goal=pos(r.goal)?Number(r.goal):1, def=defBtns(goal);
     return {id:String(r.id||uid()).replace(/[^\w-]/g,''),name:String(r.name||'Routine'),unit:String(r.unit||'Mal'),goal,days:days(r.days),
       color:isCol(r.color)?r.color:COLORS[0],created:isDay(r.created)?r.created:todayKey(),
-      add:Array.isArray(r.add)?r.add.filter(pos).map(Number).slice(0,2):def.add,
-      sub:r.sub===undefined?def.sub:pos(r.sub)?Number(r.sub):0,
+      add:Array.isArray(r.add)?[...new Set(r.add.filter(pos).map(n=>Math.min(MAXSTEP,Number(n))))].slice(0,2):def.add,
+      sub:r.sub===undefined?def.sub:pos(r.sub)?Math.min(MAXSTEP,Number(r.sub)):0,
       hist:(Array.isArray(r.hist)?r.hist:[]).filter(h=>h&&isDay(h.until)&&pos(h.goal)).map(h=>({until:h.until,goal:Number(h.goal),days:days(h.days)})),
       ...(Number.isInteger(r.tpl)?{tpl:r.tpl}:{})};
   };
@@ -777,8 +784,20 @@ function render(){
   $('root').innerHTML=setup?setupView():pageHtml(view);
   const head=$('root').querySelector('header');$('top').replaceChildren(...(head?[head]:[]));
   $('tabs').innerHTML=setup?'':tabbar();document.documentElement.classList.toggle('setup',setup);
-  $('scroll').scrollTop=y;queueHist();
+  fit($('root'));$('scroll').scrollTop=y;queueHist();
 }
+// Menge und Knöpfe bleiben immer in einer Zeile
+function fit(root){
+  for(const c of root.querySelectorAll('.ctrl')){
+    const a=c.querySelector('.amt'), tooBig=()=>a.scrollWidth>a.clientWidth;
+    c.classList.remove('f1','f2','f3','f4');a.style.fontSize='';
+    for(const k of ['f1','f2','f3'])if(tooBig())c.classList.add(k);
+    for(let z=14;z>10&&tooBig();z--)a.style.fontSize=z+'px';
+    if(tooBig())c.classList.add('f4');
+    for(let z=10;z>7&&tooBig();z--)a.style.fontSize=z+'px';
+  }
+}
+addEventListener('resize',()=>fit($('root')));
 function go(v,quiet){
   view=v;render();$('scroll').scrollTop=0;
   const r=$('root');r.classList.remove('enter','reveal');if(quiet)return;void r.offsetWidth;r.classList.add('enter');
@@ -841,12 +860,12 @@ function card(r){
   const b=(n,l)=>`<button class="btn num" data-act="add" data-v="${r.id}" data-n="${n}" aria-label="${esc(r.name)}: ${l}" ${n<0&&!a?'disabled':''}>${ltr(l)}</button>`;
   return `<div class="card tint" style="--c:${r.color}">
    <div class="top"><span class="tick" style="border-color:${r.color};${ok?`background:${r.color};color:${inkOn(r.color)}`:''}">${ok?ic('check'):''}</span>
-    <div class="title"><h3>${nm(r)}</h3><small>${T('goalOf',{g:qty(g,r.unit)})}${sep()}${daysText(cfg(r,day).days)}</small></div>
+    <div class="title"><h3>${nm(r)}</h3><small class="one">${T('goalOf',{g:qty(g,r.unit)})}${sep()}${daysText(cfg(r,day).days)}</small></div>
     ${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
    ${note?`<button class="note" data-act="note" data-v="${r.id}" aria-label="${T('noteEdit')}">${ic('note')}<span><bdi>${esc(note.t)}</bdi><small>${T('noteUntil',{d:T(keyOf(new Date(note.exp))===todayKey()?'today':'tomorrow')})}</small></span></button>`:''}
    <div class="meter"><i style="width:${Math.min(100,a/g*100)}%;background:${r.color}"></i></div>
-   <div class="ctrl"><div class="amt"><b>${fmt(a)}</b> <span>/ ${fmt(g)} ${esc(us(r.unit))}</span></div>
-    <div class="btns${[r.sub,...r.add].map(n=>n?fmt(n):'').join('').length>=7?' tight':''}">${r.sub?b(-r.sub,'−'+fmt(r.sub)):''}${r.add.map(n=>b(n,'+'+fmt(n))).join('')}${simple?`<button class="btn ${ok?'':'main'}" data-act="toggle" data-v="${r.id}">${T(ok?'undo':'doneB')}</button>`:''}<button class="btn" data-act="amount" data-v="${r.id}" aria-label="${esc(T('enterA',{n:r.name}))}">${ic('pen')}</button></div></div>
+   <div class="ctrl"><div class="amt"><b>${fmt(a)}</b> <span class="g">/ ${fmt(g)} </span><span class="u">${esc(us(r.unit))}</span></div>
+    <div class="btns">${r.sub?b(-r.sub,'−'+fmt(r.sub)):''}${r.add.map(n=>b(n,'+'+fmt(n))).join('')}${simple?`<button class="btn ${ok?'':'main'}" data-act="toggle" data-v="${r.id}">${T(ok?'undo':'doneB')}</button>`:''}<button class="btn" data-act="amount" data-v="${r.id}" aria-label="${esc(T('enterA',{n:r.name}))}">${ic('pen')}</button></div></div>
    <div class="foot"><span>${u}</span>${note?'':`<button class="link" data-act="note" data-v="${r.id}">${ic('note')}${T('note')}</button>`}</div></div>`;
 }
 
@@ -1064,7 +1083,7 @@ function pickStep(kind,n){
 }
 function ownStep(s){
   const n=num($('f-own').value);
-  if(!(n>0)){$('f-err').textContent=T('eStep');$('f-err').scrollIntoView({block:'nearest'});return}
+  if(!(n>0&&n<=MAXSTEP)){$('f-err').textContent=T(n>MAXSTEP?'eStep100':'eStep');$('f-err').scrollIntoView({block:'nearest'});return}
   const on=s==='+'?form.add.includes(n):form.sub===n;
   if(!form.own.includes(n))form.own.push(n);
   if(on||pickStep(s==='+'?'add':'sub',n)){$('f-own').value='';$('f-own').blur();syncForm()}
@@ -1220,7 +1239,7 @@ function swMove(e){
     if(dx<8)return;
     sw.on=true;
     if(document.activeElement&&sw.b.sheet)document.activeElement.blur();
-    if(!sw.b.sheet){$('root').classList.remove('enter','reveal');under.innerHTML=sw.b.html();under.hidden=false;page.classList.add('drag')}
+    if(!sw.b.sheet){$('root').classList.remove('enter','reveal');under.innerHTML=sw.b.html();under.hidden=false;fit(under);page.classList.add('drag')}
     sw.el=sw.b.sheet?sheet:page;sw.el.style.transition='none';
   }
   if(e.cancelable)e.preventDefault();
