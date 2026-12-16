@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-t="klar">
+<html lang="de" data-t="klar" class="sp">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -33,6 +33,12 @@
 /* pan-x pan-y: scrollen ja, zoomen nein */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+/* iOS startet installierte Apps um die Statuszeile zu niedrig und lässt unten einen leeren Streifen.
+   Mit 100vh an der Wurzel wächst die App auf den ganzen Bildschirm (WebKit-Fehler, 100% reicht nicht). */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+/* Bleibt der Streifen doch, malt iOS ihn in dieser Farbe: passend zu Leiste, Einrichtung oder Ladebildschirm */
+html{background:var(--card)}html.setup{background:var(--bg)}html.sp{background:var(--bar)}
+html.strip{--safe-b:0px}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,Roboto,"Segoe UI",system-ui,"Noto Sans Arabic",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 h1,h2,h3{font-weight:650;line-height:1.15;margin:0;overflow-wrap:anywhere}
@@ -723,7 +729,7 @@ function render(){
   dirty=false;
   const setup=inSetup(), y=$('scroll').scrollTop;
   $('root').innerHTML=setup?setupView():pageHtml(view);
-  $('tabs').innerHTML=setup?'':tabbar();
+  $('tabs').innerHTML=setup?'':tabbar();document.documentElement.classList.toggle('setup',setup);
   $('scroll').scrollTop=y;queueHist();
 }
 function go(v,quiet){
@@ -1265,6 +1271,14 @@ if(window.visualViewport){
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
 }
 
+// Steht unten trotzdem noch der leere Streifen von iOS, ersetzt er den Abstand zum Home-Balken
+function strip(){
+  const app=navigator.standalone===true, p=document.createElement('i');
+  p.style.cssText='position:fixed;visibility:hidden;height:var(--safe-t)';document.body.append(p);const top=p.offsetHeight;p.remove();
+  document.documentElement.classList.toggle('strip',app&&top>0&&innerHeight>innerWidth&&screen.height-innerHeight>=20);
+}
+addEventListener('resize',strip);strip();setTimeout(strip,1500);
+
 /* Tageswechsel und ablaufende Notizen, auch wenn die App offen bleibt */
 let lastToday=todayKey();
 function tick(){
@@ -1285,11 +1299,12 @@ function splash(ms=1500){
   let p='';
   if(known){const k=todayKey(),pl=S.routines.filter(r=>due(r,k)),n=pl.filter(r=>!done(r,k)).length;p=!pl.length?T('noneToday'):n?T('openToday',{n}):T('allToday')}
   $('sp-p').textContent=p;
-  void s.offsetWidth;s.hidden=false;void s.offsetWidth;s.style.transition='';
+  void s.offsetWidth;s.hidden=false;void s.offsetWidth;s.style.transition='';document.documentElement.classList.add('sp');
   const leave=()=>{
     clearTimeout(spTimer);s.onclick=null;
     const head=$('root').querySelector('header,.hero'), b=head?head.getBoundingClientRect().bottom:0, r=$('root');
     r.classList.remove('enter','reveal');void r.offsetWidth;r.classList.add('reveal');
+    document.documentElement.classList.remove('sp');
     s.classList.add('out');s.style.clipPath=`inset(0 0 ${Math.max(0,innerHeight-b)}px 0)`;
     spTimer=setTimeout(()=>{s.hidden=true;r.classList.remove('reveal')},1150);
   };
