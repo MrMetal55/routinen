@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-t="klar">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Routinen</title>
-<meta name="claude:search" content="Eine Routinen- und Gewohnheits-App für das Handy. Man legt eigene Ziele mit selbst gewählten Einheiten, Tagen, Farben und Zählknöpfen an, trägt den Fortschritt ein und sieht Serien, Kalender und Statistiken, ähnlich einem Habit-Tracker.">
-<meta name="theme-color" content="#0d4a3a">
+<meta name="description" content="Eigene Routinen mit selbst gewählten Zielen, Einheiten und Schritten.">
+<meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,81 +13,95 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---brand:#0d4a3a;--brand2:#13644f;--accent:#ff6f59;--done:#2fb37a;
---bg:#f4f6f3;--card:#fff;--ink:#122019;--mute:#5d6d65;--line:#e2e8e4;--track:#e7ece9;--band:#e9eeea;
---tab:#13644f;--seq:#13644f;--onseq:#fff;--danger:#c23a25;
---safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
---head:Outfit,Inter,system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{
---bg:#0c1512;--card:#15221d;--ink:#e9f1ec;--mute:#93a59b;--line:#24352e;--track:#22332c;--band:#101c18;
---tab:#4cc793;--seq:#4cc793;--onseq:#06201a;--danger:#ff8a76}}
+:root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+/* Farbwelten: jede gehört fest zu Hell oder Dunkel */
+:root,[data-t=klar]{color-scheme:light;--bg:#f3f3f2;--card:#ffffff;--ink:#141414;--mute:#5f5f5d;--line:#dededb;--track:#e8e8e6;--band:#e9e9e7;--pri:#141414;--onpri:#ffffff;--bar:#141414;--onbar:#ffffff;--danger:#b3301c}
+[data-t=creme]{color-scheme:light;--bg:#faf4e6;--card:#fffdf6;--ink:#2c2416;--mute:#6c5f48;--line:#e8dec7;--track:#f0e7d2;--band:#f2e9d4;--pri:#5b4423;--onpri:#fffaf0;--bar:#4f3c20;--onbar:#fdf6e6;--danger:#b3301c}
+[data-t=beige]{color-scheme:light;--bg:#e9dfd0;--card:#f7f1e8;--ink:#2b231b;--mute:#62564a;--line:#d6c8b4;--track:#e3d7c5;--band:#dfd2bf;--pri:#6a4a30;--onpri:#fff8ef;--bar:#6a4a30;--onbar:#fff8ef;--danger:#b3301c}
+[data-t=stein]{color-scheme:light;--bg:#e6e7e8;--card:#f6f6f7;--ink:#1e2226;--mute:#555c63;--line:#cfd2d5;--track:#dcdee0;--band:#dadcdf;--pri:#3c464f;--onpri:#ffffff;--bar:#3c464f;--onbar:#ffffff;--danger:#b3301c}
+[data-t=rose]{color-scheme:light;--bg:#f9eceb;--card:#fffafa;--ink:#33191d;--mute:#765459;--line:#ecd3d2;--track:#f3dfde;--band:#f3dfde;--pri:#963c4e;--onpri:#ffffff;--bar:#8a3647;--onbar:#ffffff;--danger:#b3301c}
+[data-t=himmel]{color-scheme:light;--bg:#e9f1f8;--card:#fbfdff;--ink:#13222f;--mute:#4c6072;--line:#cddceb;--track:#dde8f2;--band:#dce8f3;--pri:#1e5384;--onpri:#ffffff;--bar:#1e5384;--onbar:#ffffff;--danger:#b3301c}
+[data-t=lavendel]{color-scheme:light;--bg:#f0edf7;--card:#fdfcff;--ink:#221c33;--mute:#605876;--line:#d9d2ea;--track:#e6e0f1;--band:#e4deF0;--pri:#56458c;--onpri:#ffffff;--bar:#56458c;--onbar:#ffffff;--danger:#b3301c}
+[data-t=salbei]{color-scheme:light;--bg:#ebefe5;--card:#fbfcf8;--ink:#1e261b;--mute:#57624f;--line:#d2dac8;--track:#e0e6d8;--band:#dee5d5;--pri:#4a6142;--onpri:#ffffff;--bar:#4a6142;--onbar:#ffffff;--danger:#b3301c}
+[data-t=schwarz]{color-scheme:dark;--bg:#000000;--card:#141414;--ink:#f4f4f4;--mute:#a0a0a0;--line:#2a2a2a;--track:#262626;--band:#0b0b0b;--pri:#f4f4f4;--onpri:#111111;--bar:#000000;--onbar:#f4f4f4;--danger:#ff8a76}
+[data-t=graphit]{color-scheme:dark;--bg:#1c1d1f;--card:#282a2d;--ink:#f0f1f2;--mute:#a9adb2;--line:#3a3d41;--track:#383b3f;--band:#222426;--pri:#e3e5e8;--onpri:#1c1d1f;--bar:#121315;--onbar:#f0f1f2;--danger:#ff8a76}
+[data-t=nacht]{color-scheme:dark;--bg:#0e1726;--card:#18243a;--ink:#e8eef8;--mute:#9dafc9;--line:#28374f;--track:#263550;--band:#122036;--pri:#a9c7f5;--onpri:#0e1726;--bar:#0a111d;--onbar:#e8eef8;--danger:#ff8a76}
+[data-t=espresso]{color-scheme:dark;--bg:#1d1612;--card:#2b211b;--ink:#f5ebe1;--mute:#b9a595;--line:#3e3128;--track:#3a2e26;--band:#241b16;--pri:#e5c49c;--onpri:#1d1612;--bar:#140f0c;--onbar:#f5ebe1;--danger:#ff8a76}
+[data-t=pflaume]{color-scheme:dark;--bg:#1d1320;--card:#2b1d2f;--ink:#f5eaf7;--mute:#b9a2be;--line:#3f2c44;--track:#3b2940;--band:#241828;--pri:#dfb2ea;--onpri:#1d1320;--bar:#140d16;--onbar:#f5eaf7;--danger:#ff8a76}
+[data-t=tanne]{color-scheme:dark;--bg:#101914;--card:#1a2620;--ink:#e9f2ec;--mute:#9db0a4;--line:#2a3a31;--track:#283930;--band:#14201a;--pri:#abd3b8;--onpri:#101914;--bar:#0a110d;--onbar:#e9f2ec;--danger:#ff8a76}
 /* pan-x pan-y: scrollen ja, zoomen nein */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,Roboto,"Segoe UI",system-ui,"Noto Sans Arabic",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;overflow-wrap:anywhere}
+h1,h2,h3{font-weight:650;line-height:1.15;margin:0;overflow-wrap:anywhere}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 button:disabled{cursor:default}
 svg{display:block}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .sheet:focus,.sheet:focus-visible{outline:none}
 
 /* Gerüst: nur #scroll scrollt, nie die Seite selbst */
 #shell{position:fixed;inset:0;display:flex;flex-direction:column}
-#scroll{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+#under{position:absolute;inset:0;overflow:hidden;background:var(--bg);opacity:.8}
+#scroll.drag{box-shadow:0 0 24px rgba(0,0,0,.35)}
+#scroll{position:absolute;inset:0;z-index:1;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #shell.lock #scroll{overflow:hidden}
 .app{max-width:640px;margin:0 auto;padding-bottom:36px}
-header{background:var(--brand);color:#fff;padding:calc(18px + var(--safe-t)) 20px 26px;border-radius:0 0 28px 28px}
-header small{opacity:.8;font-size:14px}
+.bar{background:var(--bar);color:var(--onbar);padding:calc(8px + var(--safe-t)) 8px 8px;display:flex;align-items:center;gap:4px;min-height:calc(60px + var(--safe-t))}
+.bar h1{font-size:20px;flex:1;padding:0 8px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.hrow h1{font-size:32px}
-.hbtn{height:44px;padding:0 14px;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;flex:none}
-.hbtn.round{width:44px;padding:0;justify-content:center}
-.hbtn:disabled{opacity:.3}
-.daylabel{text-align:center}
-.daylabel h1{font-size:30px}
-.ring{display:flex;align-items:center;gap:18px;margin-top:20px}
-.ring svg{flex:none}
-.ring b{font-family:var(--head);font-size:22px;display:block;line-height:1.2}
-.ring span{opacity:.85;font-size:14px}
+.hbtn{min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;color:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;max-width:60%}
+.hbtn:active{opacity:.6}
+.hbtn:disabled{opacity:.25}
+.daylabel{flex:1;text-align:center}
+.daylabel small{opacity:.75;font-size:13px;display:block;line-height:1.3}
+.ring{display:flex;align-items:center;gap:16px;margin:2px 2px 18px}
+.ringsvg{width:72px;height:72px;flex:none}
+.ringsvg circle{fill:none;stroke-width:7}
+.ringsvg .tr{stroke:var(--track)}.ringsvg .pr{stroke:var(--pri)}
+.ringsvg text{fill:var(--ink);font-size:16px;font-weight:650}
+.ring b{font-size:20px;display:block;line-height:1.25;font-weight:650}
+.ring span{color:var(--mute);font-size:14px}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.sq{width:14px;height:14px;border-radius:4px;flex:none}
+.tick{width:28px;height:28px;border-radius:50%;border:2.5px solid;flex:none;display:grid;place-items:center}
+.tick .ic{width:16px;height:16px;stroke-width:3.2}
+.num,.amt b,.kpi b{font-variant-numeric:tabular-nums}
+.mid{justify-content:center}
 main{padding:18px 16px 0}
 
 .list{display:grid;gap:12px}
-.card{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line);display:grid;gap:12px}
+.card{background:var(--card);border-radius:12px;padding:14px;border:1px solid var(--line);display:grid;gap:12px}
 .top{display:flex;align-items:center;gap:12px}
-.dot{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:18px}
 .title{flex:1}
 .title h3{font-size:18px}
 .title small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
 .streak{font-size:13px;color:var(--mute);white-space:nowrap}
 .streak b{color:var(--ink)}
-.bar{height:10px;border-radius:9px;background:var(--track);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:9px}
+.meter{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%}
 .ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .amt{flex:1 1 auto;font-size:15px;color:var(--mute)}
-.amt b{font-family:var(--head);font-size:24px;color:var(--ink)}
+.amt b{font-size:24px;color:var(--ink)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-.btn{min-height:44px;min-width:44px;padding:8px 13px;border-radius:14px;background:var(--track);font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn{min-height:44px;min-width:44px;padding:8px 13px;border-radius:10px;background:var(--track);font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:active,.big:active,.chip:active{transform:scale(.97)}
 .btn:disabled{opacity:.35}
-.btn.main{background:var(--brand2);color:#fff}
-.btn.ok{background:var(--done);color:#06201a}
+.btn.main{background:var(--pri);color:var(--onpri)}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin:-4px 0 -8px}
-.link{min-height:40px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--tab)}
-.note{display:flex;gap:10px;text-align:left;background:var(--bg);border-radius:12px;padding:10px 12px;width:100%;font-size:15px;line-height:1.4;align-items:flex-start}
+.link{min-height:40px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--pri)}
+.note{display:flex;gap:10px;text-align:start;background:var(--bg);border-radius:12px;padding:10px 12px;width:100%;font-size:15px;line-height:1.4;align-items:flex-start}
 .note .ic{margin-top:1px;color:var(--mute)}
 .note span{flex:1;overflow-wrap:anywhere}
 .note small{display:block;color:var(--mute);font-size:13px}
 .empty{text-align:center;color:var(--mute);padding:36px 10px}
-.sec{font-family:var(--head);font-size:18px;font-weight:600;margin:26px 4px 10px}
+.sec{font-size:18px;font-weight:600;margin:26px 4px 10px}
 /* klar getrennter Bereich für nicht geplante Routinen */
 .other{margin:28px -16px 0;padding:20px 16px 24px;background:var(--band);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
 .other h2{font-size:20px;margin:0 4px}
@@ -99,13 +113,13 @@ main{padding:18px 16px 0}
 #tabs nav{display:flex;max-width:640px;margin:0 auto;align-items:center}
 #tabs button{flex:1;height:52px;display:grid;place-items:center;align-content:center;font-size:13px;color:var(--mute);gap:2px;font-weight:500}
 #tabs .ic{width:24px;height:24px}
-#tabs button.on{color:var(--tab)}
-#tabs .fab{flex:none;width:56px;height:56px;border-radius:18px;background:var(--accent);color:#2b0a04;margin:-22px 10px 0;box-shadow:0 6px 18px rgba(255,111,89,.35)}
+#tabs button.on{color:var(--pri)}
+#tabs .fab{flex:none;width:52px;height:46px;border-radius:12px;background:var(--pri);color:var(--onpri);margin-inline:8px}
 
 /* Fenster von unten */
 .veil{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s;touch-action:none}
 .veil.show{opacity:1;visibility:visible;transition:opacity .22s}
-.sheet{background:var(--card);width:100%;max-width:640px;max-height:calc(100% - 12px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;border-radius:26px 26px 0 0;padding:22px 20px calc(20px + var(--safe-b));transform:translateY(60px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:calc(100% - 12px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;padding:22px 20px calc(20px + var(--safe-b));transform:translateY(60px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .veil.show .sheet{transform:none}
 .sheet>*+*{margin-top:16px}
 .sheet h2{font-size:24px}
@@ -115,7 +129,7 @@ main{padding:18px 16px 0}
 textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px;line-height:1.4;resize:none;touch-action:pan-y}
 .row{display:flex;gap:10px}
 .row>*{flex:1}
-.big{min-height:54px;padding:8px 14px;border-radius:16px;background:var(--brand2);color:#fff;font-weight:600;font-size:17px;width:100%}
+.big{min-height:52px;padding:8px 14px;border-radius:12px;background:var(--pri);color:var(--onpri);font-weight:600;font-size:17px;width:100%}
 .big.alt{background:var(--track);color:var(--ink)}
 .big.red{background:#b3261e;color:#fff}
 .big:disabled{opacity:.4}
@@ -125,23 +139,28 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .err:empty{display:none}
 
 /* Formular: ruhige Zeilen, Details klappen erst beim Antippen auf */
-.name{font-family:var(--head);font-size:22px;height:56px}
-.rows{border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.frow{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 14px 6px 16px;text-align:left}
+.name{font-size:22px;height:56px}
+.rows{border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}
+.frow{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 14px;text-align:start}
 .rows>*+.frow{border-top:1px solid var(--line)}
 .frow>span:first-child{flex:none;color:var(--mute)}
-.frow .val{white-space:pre-wrap;flex:1;display:flex;justify-content:flex-end;align-items:center;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.frow .val{white-space:pre-wrap;flex:1;display:flex;justify-content:flex-end;align-items:center;text-align:end;font-weight:600;overflow-wrap:anywhere}
 .frow .ic{color:var(--mute);transition:transform .22s}
 .frow[aria-expanded=true] .ic{transform:rotate(180deg)}
-.frow input{flex:1;height:42px;border:0;background:none;text-align:right;font-weight:600;font-size:17px;padding:0 6px;border-radius:8px}
+.frow input{flex:1;height:42px;border:0;background:none;text-align:end;font-weight:600;font-size:17px;padding:0 6px;border-radius:8px}
+.frow select{flex:1;height:42px;border:0;background:none;text-align:end;text-align-last:end;font-weight:600;font-size:16px;-webkit-appearance:none;appearance:none;padding:0}
+.frow option,.field option{color:#111;background:#fff}
+.minis{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.minis i{font-style:normal;background:var(--track);border-radius:7px;padding:3px 9px;font-size:15px}
+.own{display:flex;gap:8px;margin-top:6px}.own .btn{width:54px;font-size:22px;flex:none}.own .field{text-align:center;font-weight:600}
 .frow .sw{width:26px;height:26px;border-radius:50%;border:1px solid var(--line)}
 .fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .24s ease,visibility 0s .24s;background:var(--bg)}
 .fold.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .24s ease}
 .fold>div{overflow:hidden}
 .fold .in{padding:14px 16px 18px;display:grid;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:42px;padding:6px 15px;border-radius:21px;background:var(--track);font-size:15px;font-weight:500}
-.chip.on,.days button.on{background:var(--brand2);color:#fff}
+.chip{min-height:42px;padding:6px 15px;border-radius:10px;background:var(--track);font-size:15px;font-weight:500}
+.chip.on,.days button.on{background:var(--pri);color:var(--onpri)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days button{height:46px;border-radius:12px;background:var(--track);font-weight:600;font-size:15px}
 .sub{font-size:14px;color:var(--mute);font-weight:500}
@@ -151,32 +170,30 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .spec{position:relative;height:132px;border-radius:14px;touch-action:none;cursor:crosshair}
 .spec canvas{width:100%;height:100%;border-radius:14px;display:block;touch-action:none;pointer-events:none}
 .spec i{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.three .field{text-align:center;font-weight:600;padding:0 6px}
 .numrow{display:flex;align-items:center;gap:12px}
-.numrow .field{height:68px;font-family:var(--head);font-size:34px;font-weight:600;text-align:center}
+.numrow .field{height:68px;font-size:34px;font-weight:600;text-align:center}
 .numrow span{font-size:17px;color:var(--mute);flex:none;max-width:45%;overflow-wrap:anywhere}
 
 /* Einrichtung */
-.hero{background:var(--brand);color:#fff;padding:calc(28px + var(--safe-t)) 24px 30px;border-radius:0 0 32px 32px}
-.hero h1{font-size:36px;margin:18px 0 8px}
-.hero p{opacity:.88;max-width:32em}
+.hero{background:var(--bar);color:var(--onbar);padding:calc(24px + var(--safe-t)) 20px 24px}
+.hero h1{font-size:30px;margin:18px 0 8px}
+.hero p{opacity:.85;max-width:32em}
 .steps{display:flex;gap:6px}
-.steps i{height:5px;flex:1;border-radius:3px;background:rgba(255,255,255,.22)}
-.steps i.on{background:#fff}
+.steps i{height:5px;flex:1;border-radius:3px;background:currentColor;opacity:.25}
+.steps i.on{opacity:1}
 .body{padding:22px 16px calc(28px + var(--safe-b));display:grid;gap:14px}
 .tpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tpl button{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:grid;gap:2px;align-content:start}
-.tpl button.on{border-color:var(--done)}
-.tpl b{font-family:var(--head);font-size:17px;line-height:1.25;padding-right:20px}
+.tpl button{position:relative;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:start;display:grid;gap:2px;align-content:start}
+.tpl button.on{border-color:var(--pri)}
+.tpl b{font-size:17px;line-height:1.25;padding-inline-end:20px}
 .tpl span{font-size:13px;color:var(--mute)}
-.tpl .ic{position:absolute;right:10px;top:12px;color:var(--done);stroke-width:3}
+.tpl .ic{position:absolute;inset-inline-end:10px;top:12px;color:var(--pri);stroke-width:3}
 
 /* Statistik */
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.kpi b{font-family:var(--head);font-size:26px;line-height:1.2;display:block;overflow-wrap:anywhere}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{font-size:26px;line-height:1.2;display:block;overflow-wrap:anywhere}
 .kpi span{font-size:13px;line-height:1.35;color:var(--mute);display:block}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .week div{display:grid;gap:4px;justify-items:center;font-size:13px;color:var(--mute)}
@@ -185,33 +202,42 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .week u.no{background:none;border:1px dashed var(--line)}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--track);border-radius:14px;padding:4px}
 .seg button{min-height:42px;border-radius:11px;font-size:14px;font-weight:600;color:var(--mute);line-height:1.2}
+.seg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+.pal{font-size:13px;color:var(--mute);display:grid;gap:5px;justify-items:center}
+.pal>span{width:100%;height:58px;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--line);display:block}
+.pal i{display:block;height:14px;background:var(--bar)}
+.pal u{display:block;height:11px;margin:6px 6px 0;border-radius:3px;background:var(--card);border:1px solid var(--line)}
+.pal u+u{background:var(--pri);border:0;width:45%}
+.pal.on{color:var(--ink);font-weight:600}
+.pal.on>span{outline:2.5px solid currentColor;outline-offset:2px}
 .seg button.on{background:var(--card);color:var(--ink)}
-.pickr{position:relative;margin-top:10px}
-.pickr .ic{position:absolute;right:14px;top:15px;pointer-events:none;color:var(--mute)}
-.pickr select{background:var(--card);font-weight:600;padding-right:42px}
+.pickr{position:relative;display:block}
+.pickr .ic{position:absolute;inset-inline-end:14px;bottom:15px;pointer-events:none;color:var(--mute)}
+.pickr select{background:var(--card);font-weight:600;padding-inline-end:42px}
 .read{font-size:15px;min-height:23px}
 .plot{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;font-size:13px;color:var(--mute)}
-.yax{display:flex;flex-direction:column;justify-content:space-between;text-align:right;line-height:1;margin:-6px 0}
+.yax{display:flex;flex-direction:column;justify-content:space-between;text-align:end;line-height:1;margin:-6px 0}
 .yax{height:152px}
 .area{position:relative;height:140px;border-bottom:1px solid var(--mute);background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
 .bars{position:absolute;inset:0;display:flex;gap:2px}
 .bars button{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}
-.bars i{display:block;width:100%;max-width:24px;background:var(--seq);border-radius:4px 4px 0 0}
+.bars i{display:block;width:100%;max-width:24px;background:var(--pri);border-radius:4px 4px 0 0}
 .bars button:not(.on) i{opacity:.6}
 .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55;pointer-events:none}
 .xax{grid-column:2;display:flex;gap:2px;margin-top:6px}
 .xax span{flex:1;text-align:center;white-space:nowrap}
 .xax.ends{justify-content:space-between}.xax.ends span{flex:none}
-.hb{display:grid;grid-template-columns:28px minmax(0,1fr) 48px;align-items:center;gap:10px;font-size:15px}
+.hb{display:grid;grid-template-columns:28px minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:15px}
 .hb+.hb{margin-top:9px}
 .hb u{height:14px;background:var(--track);border-radius:4px;display:block;overflow:hidden}
-.hb i{display:block;height:100%;background:var(--seq);border-radius:0 4px 4px 0}
-.hb b{text-align:right;font-weight:600}
+.hb i{display:block;height:100%;background:var(--pri)}
+.hb b{text-align:end;font-weight:600}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--mute)}
 .cal button{position:relative;aspect-ratio:1;border-radius:9px;background:var(--track);color:var(--ink);font-size:14px;overflow:hidden}
-.cal button i{position:absolute;inset:0;background:var(--seq)}
+.cal button i{position:absolute;inset:0;background:var(--pri)}
 .cal button span{position:relative}
-.cal button.hi span{color:var(--onseq);font-weight:600}
+.cal button.hi span{color:var(--onpri);font-weight:600}
 .cal button.no{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
 .cal button.on{outline:2px solid var(--ink);outline-offset:1px}
 .cal button:disabled{opacity:.45}
@@ -225,17 +251,11 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .toast.show{opacity:1}
 
 /* Ladebildschirm; "bail" blendet ihn im Notfall auch ohne Skript aus */
-#splash{position:fixed;inset:0;z-index:40;background:var(--brand);color:#fff;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;clip-path:inset(0 0 0 0 round 0 0 0 0);animation:bail 0s 7s forwards}
+#splash{position:fixed;inset:0;z-index:40;background:var(--bar);color:var(--onbar);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;clip-path:inset(0 0 0 0);animation:bail 0s 7s forwards}
 @keyframes bail{to{visibility:hidden}}
 #splash[hidden]{display:none}
-#splash svg{width:104px;height:104px}
-#splash circle,#splash path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#splash .r0{stroke:rgba(255,255,255,.16);stroke-width:8}
-#splash .r1{stroke:var(--accent);stroke-width:8;stroke-dasharray:252;stroke-dashoffset:252;animation:draw 1s .1s cubic-bezier(.6,0,.2,1) forwards}
-#splash .ck{stroke:#fff;stroke-width:8;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .35s .95s ease-out forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-#splash h2{font-size:32px;margin-top:26px;animation:rise .5s .25s both}
-#splash p{opacity:.85;margin-top:6px;animation:rise .5s .4s both}
+#splash h2{font-size:38px;animation:rise .5s .05s both}
+#splash p{opacity:.75;margin-top:8px;min-height:24px;animation:rise .5s .2s both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 #splash>div{transition:opacity .25s,transform .4s}
 #splash.out>div{opacity:0;transform:translateY(-40px) scale(.94)}
@@ -244,37 +264,36 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .reveal .list>*{animation:rise .5s both cubic-bezier(.2,.8,.2,1)}
 .reveal .list>:nth-child(1){animation-delay:.36s}.reveal .list>:nth-child(2){animation-delay:.43s}.reveal .list>:nth-child(3){animation-delay:.5s}.reveal .list>:nth-child(n+4){animation-delay:.57s}
 .enter{animation:rise .22s ease-out}
-@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}#splash{animation:bail 0s 7s forwards!important}}
-</style>
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}#splash{animation:bail 0s 7s forwards!important}}</style>
+<script>
+// Farbwelt schon vor dem ersten Bild setzen, damit nichts aufblitzt
+try{const u=(JSON.parse(localStorage.getItem('routinen-v1'))||{}).ui||{},d=u.mode==='dark'||(u.mode!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.t=d?u.dark||'schwarz':u.light||'klar'}catch(e){}
+</script>
 </head>
 <body>
 <div id="shell">
-  <div class="warn" id="warn" role="alert"><span id="warn-t"></span><button data-act="export">Sicherung kopieren</button></div>
-  <div id="scroll"><div id="root"></div></div>
+  <div class="warn" id="warn" role="alert"><span id="warn-t"></span><button id="warn-b" data-act="export"></button></div>
+  <div id="stage"><div id="scroll"><div id="root"></div></div><div id="under" inert hidden></div></div>
   <div id="tabs"></div>
 </div>
 <div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="splash"><div><svg viewBox="0 0 100 100" style="margin:auto" aria-hidden="true"><circle class="r0" cx="50" cy="50" r="40"/><circle class="r1" cx="50" cy="50" r="40" transform="rotate(-90 50 50)"/><path class="ck" d="M33 51l12 12 23-25"/></svg><h2 id="sp-h">Willkommen</h2><p id="sp-p">Deine Routinen werden geladen</p></div></div>
+<div id="splash"><div><h2 id="sp-h"></h2><p id="sp-p"></p></div></div>
 <script>
 {
 const KEY='routinen-v1', DAY=864e5;
 const $=id=>document.getElementById(id);
-const COLORS=['#13644f','#2f7dd1','#ff6f59','#8a5cd6','#e0a10b','#d6457a','#3a9e9a','#5b6b63'];
-const UNITS=['Seiten','Minuten','Tage','Mal','Stunden','Kapitel','Verse','Liter','Schritte'];
-const SING={Tage:'Tag',Seiten:'Seite',Minuten:'Minute',Stunden:'Stunde',Verse:'Vers',Schritte:'Schritt'};
-const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const WDL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const COLORS=['#2f6db5','#c8553d','#d99a1c','#7a5aa8','#2f8f8a','#b8476b','#4d7a4a','#6b6f76'];
 const ALL=[0,1,2,3,4,5,6];
 const TEMPLATES=[
- {name:'Koran lesen',unit:'Seiten',goal:5,color:'#13644f'},
- {name:'Buch lesen',unit:'Seiten',goal:10,color:'#2f7dd1'},
- {name:'Fasten',unit:'Tage',goal:1,days:[0,3],color:'#e0a10b'},
- {name:'Tahajjud',unit:'Mal',goal:1,color:'#8a5cd6'},
- {name:'Audio / Vortrag',unit:'Minuten',goal:20,color:'#3a9e9a'},
- {name:'Dhikr',unit:'Mal',goal:100,color:'#d6457a'},
- {name:'Uni lernen',unit:'Stunden',goal:2,days:[0,1,2,3,4],color:'#ff6f59'},
- {name:'Sport',unit:'Minuten',goal:30,color:'#5b6b63'}
+ {unit:'Seiten',goal:5,color:'#2f8f8a'},
+ {unit:'Seiten',goal:10,color:'#2f6db5'},
+ {unit:'Tage',goal:1,days:[0,3],color:'#d99a1c'},
+ {unit:'Mal',goal:1,color:'#7a5aa8'},
+ {unit:'Minuten',goal:20,color:'#c8553d'},
+ {unit:'Mal',goal:100,color:'#b8476b'},
+ {unit:'Stunden',goal:2,days:[0,1,2,3,4],color:'#6b6f76'},
+ {unit:'Minuten',goal:30,color:'#4d7a4a'}
 ];
 const ICONS={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -288,10 +307,246 @@ const ICONS={
  down:'<path d="M6 9l6 6 6-6"/>',
  left:'<path d="M15 5l-7 7 7 7"/>',
  right:'<path d="M9 5l7 7-7 7"/>',
+ gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  note:'<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6M9 13h3"/>'
 };
-const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
-
+const ic=n=>`<svg class="ic${n==='left'||n==='right'?' flip':''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+/* ---------- Sprachen ---------- */
+const LANGS=['de','en','tr','fr','es','ar'];
+const LNAME=['Deutsch','English','Türkçe','Français','Español','العربية'];
+const LOCS=['de-DE','en-GB','tr-TR','fr-FR','es-ES','ar-u-ca-gregory-nu-latn'];
+// Reihenfolge immer: Deutsch, Englisch, Türkisch, Französisch, Spanisch, Arabisch
+const TX={
+ list:['Liste','List','Liste','Liste','Lista','القائمة'],
+ overview:['Überblick','Overview','Özet','Aperçu','Resumen','نظرة عامة'],
+ routines:['Routinen','Routines','Rutinler','Routines','Rutinas','العادات'],
+ newR:['Neue Routine','New routine','Yeni rutin','Nouvelle routine','Nueva rutina','عادة جديدة'],
+ settings:['Einstellungen','Settings','Ayarlar','Réglages','Ajustes','الإعدادات'],
+ back:['Zurück','Back','Geri','Retour','Atrás','رجوع'],
+ next:['Weiter','Next','Devam','Suivant','Siguiente','التالي'],
+ ready:['Fertig','Done','Tamam','Terminé','Listo','تم'],
+ cancel:['Abbrechen','Cancel','Vazgeç','Annuler','Cancelar','إلغاء'],
+ close:['Schließen','Close','Kapat','Fermer','Cerrar','إغلاق'],
+ saveB:['Speichern','Save','Kaydet','Enregistrer','Guardar','حفظ'],
+ del:['Löschen','Delete','Sil','Supprimer','Eliminar','حذف'],
+ change:['Ändern','Edit','Düzenle','Modifier','Editar','تعديل'],
+ hello:['Hallo {n}','Hello {n}','Merhaba {n}','Bonjour {n}','Hola {n}','مرحبًا {n}'],
+ hello0:['Hallo','Hello','Merhaba','Bonjour','Hola','مرحبًا'],
+ openToday:['Heute noch offen: {n}','Still open today: {n}','Bugün kalan: {n}','Reste à faire aujourd’hui : {n}','Pendiente hoy: {n}','المتبقي اليوم: {n}'],
+ allToday:['Für heute ist alles erledigt.','Everything is done for today.','Bugünlük her şey tamam.','Tout est fait pour aujourd’hui.','Todo hecho por hoy.','أنجزت كل شيء لهذا اليوم.'],
+ noneToday:['Heute steht nichts an.','Nothing planned today.','Bugün için plan yok.','Rien de prévu aujourd’hui.','Nada previsto para hoy.','لا شيء مخطط اليوم.'],
+ step3:['Schritt {n} von 3','Step {n} of 3','Adım {n}/3','Étape {n} sur 3','Paso {n} de 3','الخطوة {n} من 3'],
+ welcome:['Willkommen','Welcome','Hoş geldin','Bienvenue','Te damos la bienvenida','أهلًا بك'],
+ welcomeP:['Gib nur deinen Namen ein. Du brauchst kein Passwort und keine E-Mail.','Just enter your name. No password and no email needed.','Sadece adını yaz. Parola veya e-posta gerekmez.','Entre simplement ton nom. Ni mot de passe ni e-mail.','Solo escribe tu nombre. Sin contraseña ni correo.','اكتب اسمك فقط. لا حاجة إلى كلمة مرور أو بريد إلكتروني.'],
+ whoP:['Deine Routinen und Einträge sind alle noch da.','Your routines and entries are all still here.','Rutinlerin ve kayıtların hâlâ burada.','Tes routines et tes saisies sont toujours là.','Tus rutinas y registros siguen aquí.','عاداتك وسجلاتك كلها ما زالت هنا.'],
+ whoH:['Wie heißt du?','What’s your name?','Adın ne?','Comment t’appelles-tu ?','¿Cómo te llamas?','ما اسمك؟'],
+ yourName:['Dein Name','Your name','Adın','Ton nom','Tu nombre','اسمك'],
+ nameR:['Name','Name','Ad','Nom','Nombre','الاسم'],
+ lang:['Sprache','Language','Dil','Langue','Idioma','اللغة'],
+ onlyHere:['Alles bleibt nur auf diesem Handy gespeichert.','Everything is stored on this phone only.','Her şey yalnızca bu telefonda saklanır.','Tout reste enregistré uniquement sur ce téléphone.','Todo se guarda solo en este teléfono.','كل شيء محفوظ على هذا الهاتف فقط.'],
+ firstH:['Deine ersten Routinen','Your first routines','İlk rutinlerin','Tes premières routines','Tus primeras rutinas','عاداتك الأولى'],
+ firstP:['Tippe an, was du regelmäßig machen willst, oder leg etwas Eigenes an.','Tap what you want to do regularly, or create your own.','Düzenli yapmak istediklerine dokun ya da kendi rutinini ekle.','Touche ce que tu veux faire régulièrement, ou crée ta propre routine.','Toca lo que quieras hacer con regularidad o crea la tuya.','اختر ما تريد فعله بانتظام، أو أنشئ عادة خاصة بك.'],
+ ownR:['Eigene Routine anlegen','Create your own routine','Kendi rutinini ekle','Créer ma propre routine','Crear mi propia rutina','إنشاء عادة خاصة'],
+ nextN:['Weiter ({n} ausgewählt)','Next ({n} selected)','Devam ({n} seçildi)','Suivant ({n} choisies)','Siguiente ({n} elegidas)','التالي (المختار: {n})'],
+ checkH:['Passt alles?','All good?','Her şey uygun mu?','Tout est bon ?','¿Todo bien?','هل كل شيء مناسب؟'],
+ checkP:['Hier kannst du noch ändern, entfernen oder ergänzen.','You can still edit, remove or add routines here.','Burada hâlâ düzenleyebilir, silebilir veya ekleyebilirsin.','Tu peux encore modifier, retirer ou ajouter des routines.','Aquí aún puedes editar, quitar o añadir rutinas.','يمكنك هنا التعديل أو الحذف أو الإضافة.'],
+ noPick:['Noch keine Routine ausgewählt.','No routine selected yet.','Henüz rutin seçilmedi.','Aucune routine choisie.','Aún no has elegido ninguna rutina.','لم تختر أي عادة بعد.'],
+ moreR:['Weitere Routine hinzufügen','Add another routine','Bir rutin daha ekle','Ajouter une autre routine','Añadir otra rutina','إضافة عادة أخرى'],
+ openApp:['App öffnen','Open the app','Uygulamayı aç','Ouvrir l’app','Abrir la app','فتح التطبيق'],
+ upA:['{n} nach oben','Move {n} up','{n}: yukarı taşı','Monter {n}','Subir {n}','نقل {n} إلى الأعلى'],
+ delA:['{n} löschen','Delete {n}','{n}: sil','Supprimer {n}','Eliminar {n}','حذف {n}'],
+ today:['Heute','Today','Bugün','Aujourd’hui','Hoy','اليوم'],
+ yesterday:['Gestern','Yesterday','Dün','Hier','Ayer','أمس'],
+ tomorrow:['Morgen','Tomorrow','Yarın','Demain','Mañana','غدًا'],
+ toToday:['Zu heute','Go to today','Bugüne dön','Aujourd’hui','Ir a hoy','إلى اليوم'],
+ prevD:['Vorheriger Tag','Previous day','Önceki gün','Jour précédent','Día anterior','اليوم السابق'],
+ nextD:['Nächster Tag','Next day','Sonraki gün','Jour suivant','Día siguiente','اليوم التالي'],
+ prevM:['Vorheriger Monat','Previous month','Önceki ay','Mois précédent','Mes anterior','الشهر السابق'],
+ nextM:['Nächster Monat','Next month','Sonraki ay','Mois suivant','Mes siguiente','الشهر التالي'],
+ doneOf:['{a} von {b} erledigt','{a} of {b} done','Tamamlanan: {a}/{b}','{a} sur {b} faits','{a} de {b} hechos','أُنجز {a} من {b}'],
+ allDone:['Alles geschafft','All done','Hepsi tamam','Tout est fait','Todo hecho','أنجزت كل شيء'],
+ allDoneP:['Möge es angenommen werden.','May it be accepted.','Allah kabul etsin.','Que ce soit accepté.','Que sea aceptado.','تقبّل الله.'],
+ left:['Noch offen: {n}','Still open: {n}','Kalan: {n}','Reste à faire : {n}','Pendiente: {n}','المتبقي: {n}'],
+ nothing:['Nichts geplant','Nothing planned','Plan yok','Rien de prévu','Nada previsto','لا شيء مخطط'],
+ bkTime:['Zeit für eine Sicherung','Time for a backup','Yedekleme zamanı','C’est le moment de sauvegarder','Hora de hacer una copia','حان وقت النسخ الاحتياطي'],
+ bkHow:['Kopiere den Text in eine Notiz, die mit iCloud oder Google synchronisiert wird.','Copy the text into a note that syncs with iCloud or Google.','Metni iCloud veya Google ile eşitlenen bir nota kopyala.','Copie le texte dans une note synchronisée avec iCloud ou Google.','Copia el texto en una nota sincronizada con iCloud o Google.','انسخ النص إلى ملاحظة متزامنة مع iCloud أو Google.'],
+ bkNow:['Jetzt sichern','Back up now','Şimdi yedekle','Sauvegarder','Hacer copia','انسخ الآن'],
+ bkLast:['Letzte Sicherung: {d}','Last backup: {d}','Son yedek: {d}','Dernière sauvegarde : {d}','Última copia: {d}','آخر نسخة احتياطية: {d}'],
+ bkNone:['Noch keine Sicherung gemacht.','No backup made yet.','Henüz yedek alınmadı.','Aucune sauvegarde pour l’instant.','Aún no hay ninguna copia.','لا توجد نسخة احتياطية بعد.'],
+ bkH:['Datensicherung','Backup','Yedekleme','Sauvegarde','Copia de seguridad','النسخ الاحتياطي'],
+ bkP:['Deine Daten liegen nur auf diesem Gerät. Mit der Sicherung holst du sie zurück oder überträgst sie auf ein anderes Handy.','Your data is stored on this device only. A backup lets you restore it or move it to another phone.','Verilerin yalnızca bu cihazda. Yedekle geri yükleyebilir veya başka bir telefona taşıyabilirsin.','Tes données sont uniquement sur cet appareil. La sauvegarde permet de les restaurer ou de les transférer sur un autre téléphone.','Tus datos están solo en este dispositivo. Con la copia puedes recuperarlos o pasarlos a otro teléfono.','بياناتك محفوظة على هذا الجهاز فقط. بالنسخة الاحتياطية يمكنك استعادتها أو نقلها إلى هاتف آخر.'],
+ bkCopy:['Sicherung kopieren','Copy backup','Yedeği kopyala','Copier la sauvegarde','Copiar la copia','نسخ النسخة الاحتياطية'],
+ bkPaste:['Sicherung einfügen','Paste backup','Yedeği yapıştır','Coller la sauvegarde','Pegar una copia','لصق نسخة احتياطية'],
+ bkText:['Sicherungstext','Backup text','Yedek metni','Texte de sauvegarde','Texto de la copia','نص النسخة الاحتياطية'],
+ copy:['Kopieren','Copy','Kopyala','Copier','Copiar','نسخ'],
+ copied:['Kopiert, jetzt in eine Notiz einfügen','Copied, now paste it into a note','Kopyalandı, şimdi bir nota yapıştır','Copié, colle-le maintenant dans une note','Copiado, ahora pégalo en una nota','تم النسخ، الصقه الآن في ملاحظة'],
+ copyHand:['Bitte von Hand kopieren','Please copy it by hand','Lütfen elle kopyala','Copie-le à la main','Cópialo a mano','يرجى النسخ يدويًا'],
+ impP:['Füge den kopierten Sicherungstext ein.','Paste the backup text you copied.','Kopyaladığın yedek metnini yapıştır.','Colle le texte de sauvegarde copié.','Pega el texto de la copia.','الصق نص النسخة الاحتياطية.'],
+ impRep:['Deine aktuellen Daten werden ersetzt.','Your current data will be replaced.','Mevcut verilerin değiştirilecek.','Tes données actuelles seront remplacées.','Tus datos actuales se reemplazarán.','سيتم استبدال بياناتك الحالية.'],
+ restore:['Wiederherstellen','Restore','Geri yükle','Restaurer','Restaurar','استعادة'],
+ restored:['Wiederhergestellt','Restored','Geri yüklendi','Restauré','Restaurado','تمت الاستعادة'],
+ impErr:['Das ist keine gültige Sicherung. Kopiere den ganzen Text, von der ersten bis zur letzten Klammer.','This is not a valid backup. Copy the whole text, from the first to the last bracket.','Bu geçerli bir yedek değil. İlk parantezden son paranteze kadar tüm metni kopyala.','Cette sauvegarde n’est pas valide. Copie tout le texte, de la première à la dernière accolade.','Esta copia no es válida. Copia todo el texto, de la primera a la última llave.','هذه ليست نسخة صالحة. انسخ النص كاملًا من أول قوس إلى آخر قوس.'],
+ pOn:['Das Handy löscht die Daten nicht von selbst.','The phone will not delete the data by itself.','Telefon verileri kendiliğinden silmez.','Le téléphone n’effacera pas les données de lui-même.','El teléfono no borrará los datos por sí solo.','لن يحذف الهاتف البيانات من تلقاء نفسه.'],
+ pOff:['Der Browser garantiert nicht, dass die Daten erhalten bleiben. Sichere deshalb regelmäßig.','The browser does not guarantee that the data is kept, so back up regularly.','Tarayıcı verilerin korunacağını garanti etmiyor. Bu yüzden düzenli yedekle.','Le navigateur ne garantit pas la conservation des données. Sauvegarde régulièrement.','El navegador no garantiza que los datos se conserven. Haz copias con regularidad.','لا يضمن المتصفح بقاء البيانات، لذا انسخها احتياطيًا بانتظام.'],
+ reset:['Alles zurücksetzen','Reset everything','Her şeyi sıfırla','Tout réinitialiser','Restablecer todo','إعادة ضبط كل شيء'],
+ resetH:['Alles löschen?','Delete everything?','Her şey silinsin mi?','Tout supprimer ?','¿Eliminar todo?','حذف كل شيء؟'],
+ resetP:['Profil, Routinen und alle Einträge werden gelöscht. Das lässt sich nicht rückgängig machen.','Your profile, routines and all entries will be deleted. This cannot be undone.','Profil, rutinler ve tüm kayıtlar silinecek. Bu işlem geri alınamaz.','Le profil, les routines et toutes les saisies seront supprimés. C’est irréversible.','Se eliminarán el perfil, las rutinas y todos los registros. No se puede deshacer.','سيُحذف الملف الشخصي والعادات وكل السجلات. لا يمكن التراجع عن ذلك.'],
+ resetB:['Alles löschen','Delete everything','Hepsini sil','Tout supprimer','Eliminar todo','حذف الكل'],
+ delQ:['„{n}“ löschen?','Delete “{n}”?','“{n}” silinsin mi?','Supprimer « {n} » ?','¿Eliminar «{n}»?','حذف «{n}»؟'],
+ delP:['Alle Einträge dieser Routine werden auch gelöscht. Das lässt sich nicht rückgängig machen.','All entries of this routine will be deleted too. This cannot be undone.','Bu rutinin tüm kayıtları da silinecek. Bu işlem geri alınamaz.','Toutes les saisies de cette routine seront aussi supprimées. C’est irréversible.','También se eliminarán todos los registros de esta rutina. No se puede deshacer.','ستُحذف أيضًا كل سجلات هذه العادة. لا يمكن التراجع عن ذلك.'],
+ delP0:['Die Routine wird aus deiner Auswahl entfernt.','The routine will be removed from your selection.','Rutin seçiminden çıkarılacak.','La routine sera retirée de ta sélection.','La rutina se quitará de tu selección.','ستُزال العادة من اختيارك.'],
+ deleted:['Gelöscht','Deleted','Silindi','Supprimé','Eliminado','تم الحذف'],
+ changed:['Geändert','Saved','Kaydedildi','Modifié','Guardado','تم التعديل'],
+ added:['Routine hinzugefügt','Routine added','Rutin eklendi','Routine ajoutée','Rutina añadida','تمت إضافة العادة'],
+ noRout:['Noch keine Routinen. Tippe unten auf das Plus.','No routines yet. Tap the plus below.','Henüz rutin yok. Aşağıdaki artıya dokun.','Pas encore de routine. Touche le plus en bas.','Aún no hay rutinas. Toca el más de abajo.','لا توجد عادات بعد. اضغط على علامة الزائد في الأسفل.'],
+ otherH:['Für andere Tage geplant','Planned for other days','Başka günler için planlı','Prévu pour d’autres jours','Para otros días','مخطط لأيام أخرى'],
+ otherP:['Steht an diesem Tag nicht an. Du kannst trotzdem etwas eintragen.','Not planned for this day. You can still log something.','Bu gün için planlı değil. Yine de kayıt girebilirsin.','Pas prévu ce jour-là. Tu peux quand même saisir quelque chose.','No toca este día. Aun así puedes registrar algo.','غير مخطط لهذا اليوم. يمكنك التسجيل رغم ذلك.'],
+ goalOf:['Ziel: {g}','Goal: {g}','Hedef: {g}','Objectif : {g}','Meta: {g}','الهدف: {g}'],
+ streak:['{n} in Folge','{n} in a row','Seri: {n}','{n} de suite','{n} seguidos','{n} على التوالي'],
+ undo:['Rückgängig','Undo','Geri al','Annuler','Deshacer','تراجع'],
+ doneB:['Erledigt','Done','Tamam','Fait','Hecho','تم'],
+ enterA:['{n}: Zahl eingeben','{n}: enter a number','{n}: sayı gir','{n} : saisir un nombre','{n}: introducir un número','{n}: أدخل رقمًا'],
+ note:['Notiz','Note','Not','Note','Nota','ملاحظة'],
+ noteEdit:['Notiz bearbeiten','Edit note','Notu düzenle','Modifier la note','Editar nota','تعديل الملاحظة'],
+ noteTo:['Notiz: {n}','Note: {n}','Not: {n}','Note : {n}','Nota: {n}','ملاحظة: {n}'],
+ notePh:['Zum Beispiel: bei Seite 42 weiterlesen','For example: continue on page 42','Örneğin: 42. sayfadan devam et','Par exemple : reprendre à la page 42','Por ejemplo: seguir en la página 42','مثلًا: المتابعة من الصفحة 42'],
+ noteP:['Bleibt bis morgen um 14:00 sichtbar und löscht sich dann von selbst.','Stays until tomorrow at 14:00, then deletes itself.','Yarın saat 14:00’e kadar kalır, sonra kendiliğinden silinir.','Reste visible jusqu’à demain 14:00, puis s’efface toute seule.','Se ve hasta mañana a las 14:00 y luego se borra sola.','تبقى ظاهرة حتى الغد الساعة 14:00 ثم تُحذف تلقائيًا.'],
+ noteDel:['Notiz löschen','Delete note','Notu sil','Supprimer la note','Eliminar nota','حذف الملاحظة'],
+ noteUntil:['Sichtbar bis: {d}, 14:00','Visible until: {d}, 14:00','Görünür: {d} 14:00’e kadar','Visible jusqu’à : {d}, 14:00','Visible hasta: {d}, 14:00','ظاهرة حتى: {d}، 14:00'],
+ upd:['Zuletzt aktualisiert: {t}','Last updated: {t}','Son güncelleme: {t}','Dernière mise à jour : {t}','Última actualización: {t}','آخر تحديث: {t}'],
+ last7:['Die letzten 7 Tage','The last 7 days','Son 7 gün','Les 7 derniers jours','Los últimos 7 días','آخر 7 أيام'],
+ moreSt:['Mehr Statistik','More statistics','Daha fazla istatistik','Plus de stats','Más estadísticas','إحصاءات أكثر'],
+ k30:['erfüllt in 30 Tagen','achieved in 30 days','30 günde başarı','réussi en 30 jours','cumplido en 30 días','نسبة الإنجاز في 30 يومًا'],
+ kRun:['beste laufende Serie','best current streak','en iyi güncel seri','meilleure série en cours','mejor racha actual','أفضل سلسلة حالية'],
+ kAct:['aktive Tage','active days','aktif gün','jours actifs','días activos','الأيام النشطة'],
+ perR:['Pro Routine','By routine','Rutine göre','Par routine','Por rutina','حسب العادة'],
+ in7:['{x} in 7 Tagen','{x} in 7 days','7 günde {x}','{x} en 7 jours','{x} en 7 días','{x} في 7 أيام'],
+ noData:['Noch keine Daten.','No data yet.','Henüz veri yok.','Pas encore de données.','Aún no hay datos.','لا توجد بيانات بعد.'],
+ stats:['Statistik','Statistics','İstatistik','Statistiques','Estadísticas','الإحصاءات'],
+ noStats:['Sobald du Routinen hast, siehst du hier deine Auswertung.','Once you have routines, your statistics appear here.','Rutinlerin olduğunda istatistiklerin burada görünür.','Dès que tu auras des routines, tes statistiques s’afficheront ici.','Cuando tengas rutinas, verás aquí tus estadísticas.','عندما تضيف عادات ستظهر إحصاءاتك هنا.'],
+ toR:['{a} bis {b}','{a} to {b}','{a} – {b}','du {a} au {b}','del {a} al {b}','من {a} إلى {b}'],
+ noPlan:['nichts geplant','nothing planned','plan yok','rien de prévu','nada previsto','لا شيء مخطط'],
+ notPl:['nicht geplant','not planned','planlı değil','non prévu','no previsto','غير مخطط'],
+ total:['insgesamt ({u})','in total ({u})','toplam ({u})','au total ({u})','en total ({u})','المجموع ({u})'],
+ avg:['Schnitt pro aktivem Tag ({u})','average per active day ({u})','aktif gün ortalaması ({u})','moyenne par jour actif ({u})','media por día activo ({u})','المعدل لكل يوم نشط ({u})'],
+ longNow:['längste Serie, jetzt {n}','longest streak, now {n}','en uzun seri, şu an {n}','plus longue série, actuelle : {n}','racha más larga, ahora {n}','أطول سلسلة، الحالية {n}'],
+ longest:['längste Serie','longest streak','en uzun seri','plus longue série','racha más larga','أطول سلسلة'],
+ bestDay:['bester Tag','best day','en iyi gün','meilleur jour','mejor día','أفضل يوم'],
+ ofGoals:['von {n} geplanten Zielen erledigt','of {n} planned goals done','tamamlanan (planlanan hedef: {n})','objectifs atteints sur {n} prévus','de {n} metas previstas cumplidas','أهداف منجزة من أصل {n}'],
+ perfect:['Tage, an denen alles geschafft war','days with everything done','her şeyin tamamlandığı gün','jours où tout était fait','días con todo hecho','أيام أُنجز فيها كل شيء'],
+ ful:['erfüllt','achieved','başarı','réussi','cumplido','نسبة الإنجاز'],
+ vs:['erfüllt, davor {p}','achieved, {p} before','başarı, önceki dönem {p}','réussi, avant : {p}','cumplido, antes {p}','نسبة الإنجاز، سابقًا {p}'],
+ perDay:['pro Tag','per day','günlük','par jour','por día','في اليوم'],
+ perWeek:['pro Woche','per week','haftalık','par semaine','por semana','في الأسبوع'],
+ perMonth:['pro Monat','per month','aylık','par mois','por mes','في الشهر'],
+ r7:['7 Tage','7 days','7 gün','7 jours','7 días','7 أيام'],
+ r30:['30 Tage','30 days','30 gün','30 jours','30 días','30 يومًا'],
+ r90:['90 Tage','90 days','90 gün','90 jours','90 días','90 يومًا'],
+ r365:['1 Jahr','1 year','1 yıl','1 an','1 año','سنة'],
+ allR:['Alle Routinen','All routines','Tüm rutinler','Toutes les routines','Todas las rutinas','كل العادات'],
+ pickR:['Routine auswählen','Choose a routine','Rutin seç','Choisir une routine','Elegir rutina','اختيار عادة'],
+ dash:['Gestrichelte Linie: dein Ziel ({g}).','Dashed line: your goal ({g}).','Kesikli çizgi: hedefin ({g}).','Ligne pointillée : ton objectif ({g}).','Línea discontinua: tu meta ({g}).','الخط المتقطع: هدفك ({g}).'],
+ tapBar:['Tippe auf einen Balken für Details.','Tap a bar for details.','Ayrıntılar için bir çubuğa dokun.','Touche une barre pour les détails.','Toca una barra para ver detalles.','اضغط على عمود لعرض التفاصيل.'],
+ byWd:['Nach Wochentag','By weekday','Haftanın gününe göre','Par jour de la semaine','Por día de la semana','حسب أيام الأسبوع'],
+ cal:['Kalender','Calendar','Takvim','Calendrier','Calendario','التقويم'],
+ calP:['Je kräftiger die Farbe, desto mehr hast du geschafft.','The stronger the colour, the more you got done.','Renk ne kadar koyuysa o kadar çok tamamladın.','Plus la couleur est forte, plus tu en as fait.','Cuanto más intenso el color, más has hecho.','كلما كان اللون أقوى، كان إنجازك أكبر.'],
+ comp:['Alle Routinen im Vergleich','Routines compared','Rutin karşılaştırması','Comparaison des routines','Comparación de rutinas','مقارنة العادات'],
+ runNow:['aktuelle Serie','current streak','güncel seri','série en cours','racha actual','السلسلة الحالية'],
+ look:['Aussehen','Appearance','Görünüm','Apparence','Apariencia','المظهر'],
+ auto:['Automatisch','Automatic','Otomatik','Auto','Automático','تلقائي'],
+ light:['Hell','Light','Açık','Clair','Claro','فاتح'],
+ dark:['Dunkel','Dark','Koyu','Sombre','Oscuro','داكن'],
+ autoP:['Wechselt mit deinem Handy zwischen Hell und Dunkel.','Follows your phone between light and dark.','Telefonunla birlikte açık ve koyu arasında geçer.','Suit le mode clair ou sombre de ton téléphone.','Cambia entre claro y oscuro con tu teléfono.','يتبدل بين الفاتح والداكن مع هاتفك.'],
+ nEdit:['Name ändern','Change name','Adı değiştir','Changer le nom','Cambiar nombre','تغيير الاسم'],
+ editR:['Routine ändern','Edit routine','Rutini düzenle','Modifier la routine','Editar rutina','تعديل العادة'],
+ nameA:['Name der Routine','Name of the routine','Rutinin adı','Nom de la routine','Nombre de la rutina','اسم العادة'],
+ namePh:['Was möchtest du machen?','What do you want to do?','Ne yapmak istiyorsun?','Que veux-tu faire ?','¿Qué quieres hacer?','ماذا تريد أن تفعل؟'],
+ goalDay:['Ziel pro Tag','Daily goal','Günlük hedef','Objectif par jour','Meta diaria','الهدف اليومي'],
+ unit:['Einheit','Unit','Birim','Unité','Unidad','الوحدة'],
+ ownU:['Eigene Einheit','Your own unit','Kendi birimin','Ta propre unité','Tu propia unidad','وحدة خاصة'],
+ days:['Tage','Days','Günler','Jours','Días','الأيام'],
+ daily:['täglich','daily','her gün','tous les jours','todos los días','يوميًا'],
+ none:['Keine','None','Yok','Aucun','Ninguno','لا شيء'],
+ color:['Farbe','Colour','Renk','Couleur','Color','اللون'],
+ stdCol:['Standardfarben','Default colours','Standart renkler','Couleurs de base','Colores básicos','الألوان الأساسية'],
+ recCol:['Zuletzt gewählt','Recently used','Son kullanılanlar','Dernières utilisées','Usados hace poco','المستخدمة مؤخرًا'],
+ spec:['Farbspektrum','Colour spectrum','Renk yelpazesi','Spectre de couleurs','Espectro de colores','طيف الألوان'],
+ steps:['Schritte','Steps','Adımlar','Pas','Pasos','الخطوات'],
+ stAdd:['Hinzufügen (bis zu 2)','Add (up to 2)','Ekle (en fazla 2)','Ajouter (2 au maximum)','Sumar (hasta 2)','إضافة (حتى 2)'],
+ stSub:['Abziehen (höchstens 1)','Subtract (1 at most)','Çıkar (en fazla 1)','Retirer (1 au maximum)','Restar (1 como máximo)','طرح (1 كحد أقصى)'],
+ stOwn:['Eigener Schritt','Your own step','Kendi adımın','Ton propre pas','Tu propio paso','خطوة خاصة'],
+ stP:['Gib eine Zahl ein und tippe auf − oder +. Ein ausgewählter Schritt verschwindet, wenn du ihn noch einmal antippst.','Enter a number and tap − or +. Tap a selected step again to remove it.','Bir sayı yaz ve − veya + işaretine dokun. Seçili adımı kaldırmak için tekrar dokun.','Entre un nombre et touche − ou +. Touche à nouveau un pas choisi pour l’enlever.','Escribe un número y toca − o +. Toca otra vez un paso elegido para quitarlo.','أدخل رقمًا واضغط − أو +. اضغط مرة أخرى على خطوة مختارة لإزالتها.'],
+ stMax:['Es gehen höchstens zwei Schritte zum Hinzufügen. Tippe erst einen davon an, um ihn zu entfernen.','You can have at most two steps for adding. Tap one of them first to remove it.','Ekleme için en fazla iki adım olabilir. Önce birine dokunarak kaldır.','Deux pas au maximum pour ajouter. Touche d’abord l’un d’eux pour l’enlever.','Puede haber como máximo dos pasos para sumar. Toca antes uno para quitarlo.','يمكن اختيار خطوتين للإضافة كحد أقصى. اضغط على إحداهما أولًا لإزالتها.'],
+ stLeft:['Tippe bei deinem eigenen Schritt noch auf − oder +, oder leere das Feld.','For your own step, tap − or +, or clear the field.','Kendi adımın için − veya + işaretine dokun ya da alanı temizle.','Pour ton propre pas, touche − ou +, ou vide le champ.','Para tu propio paso, toca − o +, o vacía el campo.','لخطوتك الخاصة اضغط − أو +، أو أفرغ الحقل.'],
+ stNone:['Nur Zahl eingeben','Enter number only','Yalnızca sayı gir','Saisie du nombre','Solo introducir número','إدخال الرقم فقط'],
+ stAddA:['Als Schritt zum Hinzufügen übernehmen','Use as a step for adding','Ekleme adımı olarak kullan','Utiliser pour ajouter','Usar como paso para sumar','استخدام كخطوة إضافة'],
+ stSubA:['Als Schritt zum Abziehen übernehmen','Use as a step for subtracting','Çıkarma adımı olarak kullan','Utiliser pour retirer','Usar como paso para restar','استخدام كخطوة طرح'],
+ delR:['Routine löschen','Delete routine','Rutini sil','Supprimer la routine','Eliminar rutina','حذف العادة'],
+ eName:['Gib deiner Routine einen Namen.','Give your routine a name.','Rutinine bir ad ver.','Donne un nom à ta routine.','Ponle un nombre a tu rutina.','اكتب اسمًا للعادة.'],
+ eGoal:['Das Ziel muss eine Zahl größer als 0 sein.','The goal must be a number greater than 0.','Hedef 0’dan büyük bir sayı olmalı.','L’objectif doit être un nombre supérieur à 0.','La meta debe ser un número mayor que 0.','يجب أن يكون الهدف رقمًا أكبر من 0.'],
+ eUnit:['Wähle eine Einheit oder gib eine eigene ein.','Choose a unit or enter your own.','Bir birim seç veya kendi birimini yaz.','Choisis une unité ou entre la tienne.','Elige una unidad o escribe la tuya.','اختر وحدة أو اكتب وحدتك الخاصة.'],
+ eDays:['Wähle mindestens einen Tag.','Choose at least one day.','En az bir gün seç.','Choisis au moins un jour.','Elige al menos un día.','اختر يومًا واحدًا على الأقل.'],
+ eStep:['Ein Schritt muss eine Zahl größer als 0 sein.','A step must be a number greater than 0.','Adım 0’dan büyük bir sayı olmalı.','Un pas doit être un nombre supérieur à 0.','Un paso debe ser un número mayor que 0.','يجب أن تكون الخطوة رقمًا أكبر من 0.'],
+ eNum:['Gib eine Zahl ein, zum Beispiel {a} oder {b}.','Enter a number, for example {a} or {b}.','Bir sayı gir, örneğin {a} veya {b}.','Entre un nombre, par exemple {a} ou {b}.','Escribe un número, por ejemplo {a} o {b}.','أدخل رقمًا، مثلًا {a} أو {b}.'],
+ eWho:['Gib einen Namen ein.','Enter a name.','Bir ad yaz.','Entre un nom.','Escribe un nombre.','اكتب اسمًا.'],
+ count:['Anzahl','Amount','Miktar','Quantité','Cantidad','العدد'],
+ zero:['Auf 0 setzen','Set to 0','0 yap','Remettre à 0','Poner a 0','ضبط على 0'],
+ reached:['Ziel erreicht: {n}','Goal reached: {n}','Hedefe ulaşıldı: {n}','Objectif atteint : {n}','Meta cumplida: {n}','تم بلوغ الهدف: {n}'],
+ wNoStore:['Dieser Browser erlaubt kein Speichern. Deine Einträge gehen beim Schließen verloren.','This browser does not allow saving. Your entries will be lost when you close the app.','Bu tarayıcı kaydetmeye izin vermiyor. Kapatınca kayıtların kaybolur.','Ce navigateur n’autorise pas l’enregistrement. Tes saisies seront perdues à la fermeture.','Este navegador no permite guardar. Tus registros se perderán al cerrar.','هذا المتصفح لا يسمح بالحفظ. ستفقد سجلاتك عند الإغلاق.'],
+ wBroken:['Deine gespeicherten Daten konnten nicht gelesen werden. Wenn du eine Sicherung hast, füge sie jetzt ein.','Your saved data could not be read. If you have a backup, paste it now.','Kayıtlı verilerin okunamadı. Yedeğin varsa şimdi yapıştır.','Tes données enregistrées n’ont pas pu être lues. Si tu as une sauvegarde, colle-la maintenant.','No se pudieron leer tus datos guardados. Si tienes una copia, pégala ahora.','تعذرت قراءة بياناتك المحفوظة. إذا كانت لديك نسخة احتياطية فالصقها الآن.'],
+ wSave:['Speichern fehlgeschlagen. Deine letzten Änderungen gehen beim Schließen verloren. Kopiere jetzt eine Sicherung und lass die App offen.','Saving failed. Your latest changes will be lost when you close the app. Copy a backup now and keep the app open.','Kaydedilemedi. Kapatırsan son değişikliklerin kaybolur. Şimdi bir yedek kopyala ve uygulamayı açık tut.','Échec de l’enregistrement. Tes dernières modifications seront perdues à la fermeture. Copie une sauvegarde maintenant et laisse l’app ouverte.','Error al guardar. Tus últimos cambios se perderán al cerrar. Copia ahora una copia de seguridad y deja la app abierta.','فشل الحفظ. ستفقد آخر تغييراتك عند الإغلاق. انسخ نسخة احتياطية الآن وأبقِ التطبيق مفتوحًا.']
+};
+const TH={
+ klar:['Klar','Plain','Sade','Épuré','Claro','نقي'],creme:['Creme','Cream','Krem','Crème','Crema','كريمي'],beige:['Beige','Beige','Bej','Beige','Beige','بيج'],rose:['Rosé','Rosé','Gül','Rosé','Rosa','وردي'],
+ himmel:['Himmel','Sky','Gök','Ciel','Cielo','سماوي'],salbei:['Salbei','Sage','Adaçayı','Sauge','Salvia','مريمية'],lavendel:['Lavendel','Lavender','Lavanta','Lavande','Lavanda','خزامى'],stein:['Stein','Stone','Taş','Pierre','Piedra','حجري'],
+ schwarz:['Schwarz','Black','Siyah','Noir','Negro','أسود'],graphit:['Graphit','Graphite','Grafit','Graphite','Grafito','غرافيت'],nacht:['Nachtblau','Midnight','Gece','Nuit','Noche','ليلي'],espresso:['Espresso','Espresso','Espresso','Espresso','Espresso','إسبريسو'],
+ tanne:['Tanne','Pine','Çam','Sapin','Pino','صنوبر'],pflaume:['Pflaume','Plum','Erik','Prune','Ciruela','برقوقي']
+};
+const LIGHTS=['klar','creme','beige','stein','rose','himmel','lavendel','salbei'], DARKS=['schwarz','graphit','nacht','espresso','pflaume','tanne'];
+const TPL=[
+ ['Koran lesen','Read Quran','Kur’an okumak','Lire le Coran','Leer el Corán','قراءة القرآن'],
+ ['Buch lesen','Read a book','Kitap okumak','Lire un livre','Leer un libro','قراءة كتاب'],
+ ['Fasten','Fasting','Oruç','Jeûne','Ayuno','الصيام'],
+ ['Tahajjud','Tahajjud','Teheccüd','Tahajjud','Tahajjud','التهجد'],
+ ['Audio / Vortrag','Audio / lecture','Ses kaydı / ders','Audio / conférence','Audio / charla','صوتيات / محاضرة'],
+ ['Dhikr','Dhikr','Zikir','Dhikr','Dhikr','الذكر'],
+ ['Uni lernen','Study','Ders çalışmak','Étudier','Estudiar','الدراسة'],
+ ['Sport','Exercise','Spor','Sport','Deporte','الرياضة']
+];
+// Einheiten werden unter dem deutschen Wort gespeichert und übersetzt angezeigt: [Einzahl, Mehrzahl, (arabisch 11–99)]
+const UN={
+ Seiten:[['Seite','Seiten'],['page','pages'],['sayfa','sayfa'],['page','pages'],['página','páginas'],['صفحة','صفحات']],
+ Minuten:[['Minute','Minuten'],['minute','minutes'],['dakika','dakika'],['minute','minutes'],['minuto','minutos'],['دقيقة','دقائق']],
+ Tage:[['Tag','Tage'],['day','days'],['gün','gün'],['jour','jours'],['día','días'],['يوم','أيام','يومًا']],
+ Mal:[['Mal','Mal'],['time','times'],['kez','kez'],['fois','fois'],['vez','veces'],['مرة','مرات']],
+ Stunden:[['Stunde','Stunden'],['hour','hours'],['saat','saat'],['heure','heures'],['hora','horas'],['ساعة','ساعات']],
+ Kapitel:[['Kapitel','Kapitel'],['chapter','chapters'],['bölüm','bölüm'],['chapitre','chapitres'],['capítulo','capítulos'],['فصل','فصول','فصلًا']],
+ Verse:[['Vers','Verse'],['verse','verses'],['ayet','ayet'],['verset','versets'],['versículo','versículos'],['آية','آيات']],
+ Liter:[['Liter','Liter'],['litre','litres'],['litre','litre'],['litre','litres'],['litro','litros'],['لتر','لترات','لترًا']],
+ Schritte:[['Schritt','Schritte'],['step','steps'],['adım','adım'],['pas','pas'],['paso','pasos'],['خطوة','خطوات']]
+};
+const UNITS=Object.keys(UN);
+const WDS=[['Mo','Di','Mi','Do','Fr','Sa','So'],['Mo','Tu','We','Th','Fr','Sa','Su'],['Pt','Sa','Ça','Pe','Cu','Ct','Pz'],['Lu','Ma','Me','Je','Ve','Sa','Di'],['Lu','Ma','Mi','Ju','Vi','Sá','Do'],['ن','ث','ر','خ','ج','س','ح']];
+let L=0, LOC, WD, WDL, PR, DEC;
+function detect(){const l=((navigator.language||'').slice(0,2)).toLowerCase();return LANGS.includes(l)?l:'en'}
+function setLang(l){
+  L=Math.max(0,LANGS.indexOf(l));LOC=LOCS[L];WD=WDS[L];
+  WDL=[...Array(7)].map((_,i)=>new Date(2024,0,1+i).toLocaleDateString(LOC,{weekday:'long'}));
+  PR=new Intl.PluralRules(LANGS[L]);DEC=(1.5).toLocaleString(LOC).includes(',')?',':'.';
+  const h=document.documentElement;h.lang=LANGS[L];h.dir=L===5?'rtl':'ltr';
+  document.title=T('routines');$('warn-b').textContent=T('bkCopy');
+}
+const T=(k,o)=>TX[k][L].replace(/\{(\w)\}/g,(_,x)=>o[x]);
+const cap=s=>s?s[0].toLocaleUpperCase(LOC)+s.slice(1):s;
+// Einheit passend zur Zahl; ohne Zahl als Überschrift
+function un(u,n){
+  const f=Object.hasOwn(UN,u)&&UN[u][L];if(!f)return u;
+  if(n===undefined)return f[1];
+  const c=PR.select(n);
+  return L===5?(c==='few'?f[1]:c==='many'&&f[2]||f[0]):c==='one'?f[0]:f[1];
+}
+// Eingetippte Einheit: ein bekanntes Wort der aktuellen Sprache wird zum gespeicherten Schlüssel
+function unitKey(s){const l=s.trim().toLocaleLowerCase(LOC);return UNITS.find(u=>UN[u][L].some(f=>f.toLocaleLowerCase(LOC)===l))||s.trim()}
 /* ---------- Hilfen ---------- */
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -300,31 +555,47 @@ const todayKey=()=>keyOf(new Date());
 const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const shift=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
 const wd=k=>(parseKey(k).getDay()+6)%7; // Mo=0
-const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
-const plain=n=>n?String(n).replace('.',','):'';
+const fmt=n=>Number(n).toLocaleString(LOC,{maximumFractionDigits:2});
+const plain=n=>n||n===0?String(n).replace('.',DEC):'';
 const round2=n=>Math.round(n*100)/100;
-const un=(u,n)=>n===1&&SING[u]?SING[u]:u;
-const longDate=k=>parseKey(k).toLocaleDateString('de-DE',{day:'numeric',month:'long'});
-const pct=x=>Math.round(x*100)+' %';
-// "2,5", "2.5" und "1.000" richtig verstehen; alles andere ist ungültig (NaN)
+const ltr=s=>`<bdi dir="ltr">${s}</bdi>`;
+const nm=r=>`<bdi>${esc(r.name)}</bdi>`;
+const sep=()=>L===5?'، ':', ';
+const iso=s=>'⁨'+s+'⁩'; // fremde Schriftrichtung im Fließtext abschirmen
+const qty=(n,u)=>fmt(n)+' '+esc(un(u,n));
+const dateL=(k,o)=>parseKey(k).toLocaleDateString(LOC,o);
+const longDate=k=>dateL(k,{day:'numeric',month:'long'});
+const shortDate=k=>dateL(k,{day:'numeric',month:'numeric'});
+const pct=x=>Math.round(x*100)/100===0?(0).toLocaleString(LOC,{style:'percent'}):(Math.round(x*100)/100).toLocaleString(LOC,{style:'percent'});
+// Zahl in der Schreibweise der Sprache lesen, auch mit arabischen Ziffern; alles andere ist ungültig (NaN)
 function num(s){
-  s=String(s).trim();
-  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');
+  s=String(s).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/٫/g,'.').replace(/[\s  ٬]/g,'');
+  if(DEC===','){if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'')}
+  else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');
   return /^(\d+([.,]\d*)?|[.,]\d+)$/.test(s)?Math.min(1e6,round2(parseFloat(s.replace(',','.')))):NaN;
 }
-function daysText(d){return d.length===7?'täglich':d.join()==='0,1,2,3,4'?'Mo–Fr':d.join()==='5,6'?'Sa + So':d.map(x=>WD[x]).join(', ')}
+function daysText(d){const n=L===5?WDL:WD;return d.length===7?T('daily'):d.join()==='0,1,2,3,4'?n[0]+'–'+n[4]:d.join()==='5,6'?n[5]+' + '+n[6]:d.map(x=>n[x]).join(sep())}
 function inkOn(hex){const [r,g,b]=[1,3,5].map(i=>{const c=parseInt(hex.slice(i,i+2),16)/255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.3?'#10201a':'#fff'}
-function dot(r,inner){return `<div class="dot" style="background:${r.color};color:${inkOn(r.color)}">${inner||esc([...r.name][0]||'?')}</div>`}
+const sq=c=>`<i class="sq" style="background:${c}"></i>`;
 function defBtns(goal){if(!(goal>1))return {add:[],sub:0};const n=goal<20?1:Math.round(goal/10);return {add:[n],sub:n}}
-function btnText(add,sub){return [...(sub?['−'+fmt(sub)]:[]),...add.map(n=>'+'+fmt(n))].join('  ')}
+
+/* ---------- Aussehen ---------- */
+const darkMq=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>S.ui.mode==='dark'||(S.ui.mode==='auto'&&darkMq.matches);
+function applyTheme(){
+  const h=document.documentElement;h.dataset.t=isDark()?S.ui.dark:S.ui.light;
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(h).getPropertyValue('--bar').trim();
+}
+darkMq.addEventListener('change',()=>applyTheme());
 
 /* ---------- Daten ---------- */
 let persisted=null, memo=new Map();
+setLang(detect());
 let S=load();
+setLang(S.ui.lang);applyTheme();
 let view='list', day=todayKey(), dirty=false;
 const st={range:30,rid:'all',month:todayKey().slice(0,7),sel:null,cal:null};
-
-function blank(){return {routines:[],log:{},upd:{},notes:{},recent:[],user:null,onboarded:false}}
+function blank(){return {routines:[],log:{},upd:{},notes:{},recent:[],user:null,onboarded:false,ui:{mode:'auto',light:'klar',dark:'schwarz',lang:detect()}}}
 // Bringt alte Stände und eingefügte Sicherungen auf das aktuelle Format
 function normalize(s){
   const o={...blank(),...s};
@@ -349,17 +620,19 @@ function normalize(s){
   for(const [id,n] of Object.entries(obj(s.notes)))if(n&&n.t&&pos(n.exp))o.notes[id]={t:String(n.t),exp:Number(n.exp)};
   o.recent=(Array.isArray(s.recent)?s.recent:[]).filter(isCol).slice(0,6);
   o.user=s.user&&s.user.name?{name:String(s.user.name),since:isDay(s.user.since)?s.user.since:todayKey()}:null;
+  const u=obj(s.ui), old=s.onboarded||o.routines.length;
+  o.ui={mode:['auto','light','dark'].includes(u.mode)?u.mode:'auto',light:LIGHTS.includes(u.light)?u.light:'klar',dark:DARKS.includes(u.dark)?u.dark:'schwarz',lang:LANGS.includes(u.lang)?u.lang:old?'de':detect()};
   if(s.draft)o.draft={step:[1,2,3].includes(s.draft.step)?s.draft.step:1,name:String(s.draft.name||''),list:recs(s.draft.list)};
   return o;
 }
 function load(){
   let raw=null;
-  try{raw=localStorage.getItem(KEY)}catch(e){warn('Dieser Browser erlaubt kein Speichern. Deine Einträge gehen beim Schließen verloren.')}
+  try{raw=localStorage.getItem(KEY)}catch(e){warn(T('wNoStore'))}
   if(raw){
     try{const s=JSON.parse(raw);if(s&&Array.isArray(s.routines)&&s.log)return normalize(s)}catch(e){}
     // Unlesbare Daten nicht überschreiben, sondern beiseitelegen
     try{localStorage.setItem(KEY+'-defekt',raw)}catch(e){}
-    warn('Deine gespeicherten Daten konnten nicht gelesen werden. Wenn du eine Sicherung hast, tippe auf „Sicherung einfügen“.',false);
+    warn(T('wBroken'),false);
   }
   return blank();
 }
@@ -371,10 +644,7 @@ function save(){
     if(localStorage.getItem(KEY)!==txt)throw 0;
     $('warn').classList.remove('show');
     return true;
-  }catch(e){
-    warn('Speichern fehlgeschlagen! Deine letzten Änderungen gehen beim Schließen verloren. Kopiere jetzt eine Sicherung und lass die App offen.');
-    return false;
-  }
+  }catch(e){warn(T('wSave'));return false}
 }
 function warn(text,canExport=true){
   $('warn-t').textContent=text;
@@ -389,17 +659,13 @@ async function askPersist(){
     if($('persist'))$('persist').textContent=persistText();
   }catch(e){}
 }
-function persistText(){
-  return persisted===true?'Dauerhafter Speicher: aktiv. Das Handy löscht die Daten nicht von selbst.'
-    :persisted===false?'Dauerhafter Speicher: vom Browser nicht zugesagt. Sichere deshalb regelmäßig.'
-    :'Dauerhafter Speicher: Status unbekannt. Sichere deshalb regelmäßig.';
-}
+function persistText(){return T(persisted===true?'pOn':'pOff')}
 function backupDue(){
   if(!S.routines.length||Date.now()<(S.remindAfter||0))return false;
   const first=S.routines.map(r=>r.created).sort()[0];
   return Date.now()-(S.lastBackup||parseKey(first).getTime())>=7*DAY;
 }
-function backupText(){return S.lastBackup?'Letzte Sicherung: '+new Date(S.lastBackup).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})+'.':'Noch keine Sicherung gemacht.'}
+function backupText(){return S.lastBackup?T('bkLast',{d:new Date(S.lastBackup).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}):T('bkNone')}
 function markBackup(){S.lastBackup=Date.now();delete S.remindAfter;save();render()}
 
 const find=id=>S.routines.find(r=>r.id===id);
@@ -445,88 +711,90 @@ function purgeNotes(){let c=false;for(const id in S.notes)if(S.notes[id].exp<=Da
 function noteOf(r){const n=S.notes[r.id];return n&&n.exp>Date.now()?n:null}
 function updText(r){
   const ts=S.upd[day]&&S.upd[day][r.id];if(!ts)return '';
-  const d=new Date(ts), time=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-  return 'Zuletzt aktualisiert: '+(keyOf(d)===day?'':d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+', ')+time;
+  const d=new Date(ts), time=d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit',hour12:false});
+  return T('upd',{t:(keyOf(d)===day?'':shortDate(keyOf(d))+sep())+time});
 }
 
 /* ---------- Anzeige ---------- */
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1900)}
+const inSetup=()=>!S.onboarded||!S.user;
+const pageHtml=v=>'<div class="app">'+({list:listView,stats:statsView,detail:detailView,manage:manageView,settings:settingsView}[v])()+'</div>';
 function render(){
   dirty=false;
-  const setup=!S.onboarded||!S.user, y=$('scroll').scrollTop;
-  $('root').innerHTML=setup?setupView():'<div class="app">'+({list:listView,stats:statsView,detail:detailView,manage:manageView}[view])()+'</div>';
+  const setup=inSetup(), y=$('scroll').scrollTop;
+  $('root').innerHTML=setup?setupView():pageHtml(view);
   $('tabs').innerHTML=setup?'':tabbar();
-  $('scroll').scrollTop=y;
+  $('scroll').scrollTop=y;queueHist();
 }
-function go(v){
+function go(v,quiet){
   view=v;render();$('scroll').scrollTop=0;
-  const r=$('root');r.classList.remove('enter','reveal');void r.offsetWidth;r.classList.add('enter');
+  const r=$('root');r.classList.remove('enter','reveal');if(quiet)return;void r.offsetWidth;r.classList.add('enter');
 }
 function tabbar(){
-  const b=(v,l,i)=>{const on=view===v||(v==='stats'&&view==='detail');return `<button class="${on?'on':''}" ${on?'aria-current="page"':''} data-act="tab" data-v="${v}">${ic(i)}${l}</button>`};
-  return `<nav>${b('list','Liste','list')}<button class="fab" data-act="new" aria-label="Neue Routine">${ic('plus')}</button>${b('stats','Überblick','stats')}${b('manage','Routinen','manage')}</nav>`;
+  const b=(v,l,i,sub)=>{const on=view===v||view===sub;return `<button class="${on?'on':''}" ${on?'aria-current="page"':''} data-act="tab" data-v="${v}">${ic(i)}${l}</button>`};
+  return `<nav>${b('list',T('list'),'list')}${b('stats',T('overview'),'stats','detail')}${b('manage',T('routines'),'manage','settings')}<button class="fab" data-act="new" aria-label="${T('newR')}">${ic('plus')}</button></nav>`;
 }
+const bar=(h,left='',right='')=>`<header class="bar">${left}<h1>${h}</h1>${right}</header>`;
+const backBtn=v=>`<button class="hbtn" data-act="tab" data-v="${v}" aria-label="${T('back')}">${ic('left')}</button>`;
+const langSel=c=>`<select class="${c}" id="lang" aria-label="${T('lang')}">${LANGS.map((l,i)=>`<option value="${l}" ${i===L?'selected':''}>${LNAME[i]}</option>`).join('')}</select>`;
 
 /* ---------- Einrichtung ---------- */
 function draft(){return S.draft||(S.draft={step:1,name:'',list:[]})}
 function setupView(){
   const d=draft(), only=S.onboarded, step=only?1:d.step;
-  const hero=(h,p)=>`<div class="hero">${only?'':`<div class="steps" role="img" aria-label="Schritt ${step} von 3">${[1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`}<h1>${h}</h1><p>${p}</p></div>`;
-  if(step===1)return `<div class="app">${hero(only?'Wie heißt du?':'Willkommen',only?'Neu: Die App hat jetzt ein Profil. Deine Routinen und Einträge sind alle noch da.':'Richte zuerst dein Profil ein. Du brauchst kein Passwort und keine E-Mail.')}
-   <div class="body"><label class="lab">Dein Name<input class="field name" id="u-name" maxlength="30" autocomplete="given-name" enterkeyhint="next" value="${esc(d.name)}"></label>
-   <p class="hint">Dein Profil wird nur auf diesem Handy gespeichert.</p>
-   <button class="big" data-act="step1" id="u-go" ${d.name.trim()?'':'disabled'}>${only?'Fertig':'Weiter'}</button>
-   ${only?'':'<button class="link" style="justify-content:center" data-act="import">Sicherung einfügen</button>'}</div></div>`;
-  if(step===2)return `<div class="app">${hero('Deine ersten Routinen','Tippe an, was du regelmäßig machen willst, oder leg etwas Eigenes an. Alles lässt sich anpassen.')}
-   <div class="body"><div class="tpl">${TEMPLATES.map((t,i)=>{const r=d.list.find(x=>x.tpl===i)||t,on=r!==t;return `<button class="${on?'on':''}" data-act="tpl" data-v="${i}"><b>${esc(r.name)}</b><span>${fmt(r.goal)} ${esc(un(r.unit,r.goal))}, ${daysText(r.days||ALL)}</span>${on?ic('check'):''}</button>`}).join('')}</div>
-   <button class="big alt" data-act="new">Eigene Routine anlegen</button>
-   <button class="big" data-act="step" data-v="3" ${d.list.length?'':'disabled'}>Weiter${d.list.length?` mit ${d.list.length} ${d.list.length===1?'Routine':'Routinen'}`:''}</button>
-   <button class="link" style="justify-content:center" data-act="step" data-v="1">Zurück</button></div></div>`;
-  return `<div class="app">${hero('Passt alles?','Hier kannst du deine Routinen noch ändern, entfernen oder weitere hinzufügen.')}
-   <div class="body"><div class="list">${d.list.map(manageCard).join('')||'<div class="empty">Noch keine Routine ausgewählt.</div>'}</div>
-   <button class="big alt" data-act="new">Weitere Routine hinzufügen</button>
-   <button class="big" data-act="finish" ${d.list.length?'':'disabled'}>App öffnen</button>
-   <button class="link" style="justify-content:center" data-act="step" data-v="2">Zurück</button></div></div>`;
+  const hero=(h,p)=>`<div class="hero">${only?'':`<div class="steps" role="img" aria-label="${T('step3',{n:step})}">${[1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`}<h1>${h}</h1><p>${p}</p></div>`;
+  const back=n=>`<button class="link mid" data-act="step" data-v="${n}">${T('back')}</button>`;
+  if(step===1)return `<div class="app">${hero(T(only?'whoH':'welcome'),T(only?'whoP':'welcomeP'))}
+   <div class="body"><label class="lab">${T('yourName')}<input class="field name" id="u-name" maxlength="30" autocomplete="given-name" enterkeyhint="next" value="${esc(d.name)}"></label>
+   <label class="lab">${T('lang')}<span class="pickr">${langSel('field')}${ic('down')}</span></label>
+   <p class="hint">${T('onlyHere')}</p>
+   <button class="big" data-act="step1" id="u-go" ${d.name.trim()?'':'disabled'}>${T(only?'ready':'next')}</button>
+   ${only?'':`<button class="link mid" data-act="import">${T('bkPaste')}</button>`}</div></div>`;
+  if(step===2)return `<div class="app">${hero(T('firstH'),T('firstP'))}
+   <div class="body"><div class="tpl">${TEMPLATES.map((t,i)=>{const r=d.list.find(x=>x.tpl===i),s=r||{...t,name:TPL[i][L]};return `<button class="${r?'on':''}" aria-pressed="${!!r}" data-act="tpl" data-v="${i}"><b>${esc(s.name)}</b><span>${qty(s.goal,s.unit)}${sep()}${daysText(s.days||ALL)}</span>${r?ic('check'):''}</button>`}).join('')}</div>
+   <button class="big alt" data-act="new">${T('ownR')}</button>
+   <button class="big" data-act="step" data-v="3" ${d.list.length?'':'disabled'}>${d.list.length?T('nextN',{n:d.list.length}):T('next')}</button>${back(1)}</div></div>`;
+  return `<div class="app">${hero(T('checkH'),T('checkP'))}
+   <div class="body"><div class="list">${d.list.map(manageCard).join('')||`<div class="empty">${T('noPick')}</div>`}</div>
+   <button class="big alt" data-act="new">${T('moreR')}</button>
+   <button class="big" data-act="finish" ${d.list.length?'':'disabled'}>${T('openApp')}</button>${back(2)}</div></div>`;
 }
 const items=()=>S.onboarded?S.routines:draft().list;
 function manageCard(r,i){
-  return `<div class="card"><div class="top">${dot(r)}<div class="title"><h3>${esc(r.name)}</h3><small>${fmt(r.goal)} ${esc(un(r.unit,r.goal))}, ${daysText(r.days)}</small></div></div>
-   <div class="btns"><button class="btn" style="flex:1" data-act="edit" data-v="${r.id}">${ic('pen')}Ändern</button><button class="btn" data-act="up" data-v="${i}" aria-label="${esc(r.name)} nach oben" ${i?'':'disabled'}>${ic('up')}</button><button class="btn" data-act="ask-del" data-v="${r.id}" aria-label="${esc(r.name)} löschen">${ic('x')}</button></div></div>`;
+  return `<div class="card"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${qty(r.goal,r.unit)}${sep()}${daysText(r.days)}</small></div></div>
+   <div class="btns"><button class="btn" style="flex:1" data-act="edit" data-v="${r.id}">${ic('pen')}${T('change')}</button><button class="btn" data-act="up" data-v="${i}" aria-label="${esc(T('upA',{n:r.name}))}" ${i?'':'disabled'}>${ic('up')}</button><button class="btn" data-act="ask-del" data-v="${r.id}" aria-label="${esc(T('delA',{n:r.name}))}">${ic('x')}</button></div></div>`;
 }
 
 /* ---------- Liste ---------- */
-function dayLabel(k){const t=todayKey();return k===t?'Heute':k===shift(t,-1)?'Gestern':WDL[wd(k)]}
+function dayLabel(k){const t=todayKey();return k===t?T('today'):k===shift(t,-1)?T('yesterday'):cap(WDL[wd(k)])}
+function ringSvg(p,txt){const C=2*Math.PI*30;return `<svg class="ringsvg" viewBox="0 0 76 76" aria-hidden="true"><circle class="tr" cx="38" cy="38" r="30"/>${p?`<circle class="pr" cx="38" cy="38" r="30" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 38 38)"/>`:''}${txt?`<text x="38" y="43.500" text-anchor="middle">${pct(p).replace(/\s/g,'')}</text>`:''}</svg>`}
 function listView(){
   const t=todayKey(), plan=S.routines.filter(r=>due(r,day)), rest=S.routines.filter(r=>!due(r,day));
-  const n=plan.filter(r=>done(r,day)).length, tot=plan.length, p=tot?n/tot:0, C=2*Math.PI*30;
-  return `<header>
-    <div class="hrow"><button class="hbtn round" data-act="prev" aria-label="Vorheriger Tag">${ic('left')}</button>
-    <div class="daylabel"><h1>${dayLabel(day)}</h1><small>${parseKey(day).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}</small></div>
-    <button class="hbtn round" data-act="next" aria-label="Nächster Tag" ${day>=t?'disabled':''}>${ic('right')}</button></div>
-    <div class="ring"><svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>${p?`<circle cx="38" cy="38" r="30" fill="none" stroke="${p===1?'#7ee0ad':'#ff8f7d'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 38 38)"/>`:''}<text x="38" y="44" text-anchor="middle" fill="#fff" font-size="17" font-family="Outfit,sans-serif" font-weight="700">${Math.round(p*100)}%</text></svg>
-    <div style="flex:1"><b>${tot?(n===tot?'Alles geschafft!':`${n} von ${tot} erledigt`):'Nichts geplant'}</b><span>${tot?(n===tot?'Möge es angenommen werden.':'Bleib dran, Schritt für Schritt.'):'Für diesen Tag steht nichts an.'}</span></div>
-    ${day===t?'':'<button class="hbtn" data-act="today">Zu heute</button>'}</div>
-  </header>
+  const n=plan.filter(r=>done(r,day)).length, tot=plan.length, p=tot?n/tot:0;
+  return `<header class="bar"><button class="hbtn" data-act="prev" aria-label="${T('prevD')}">${ic('left')}</button>
+    <div class="daylabel"><h1>${dayLabel(day)}</h1><small>${dateL(day,{day:'numeric',month:'long',year:'numeric'})}</small></div>
+    <button class="hbtn" data-act="next" aria-label="${T('nextD')}" ${day>=t?'disabled':''}>${ic('right')}</button></header>
   <main>
-   ${backupDue()?`<div class="card" style="margin-bottom:14px"><p><b>Zeit für eine Sicherung.</b> ${backupText()} Kopiere den Text in eine Notiz, die mit iCloud oder Google synchronisiert wird.</p><div class="row"><button class="btn" data-act="later">Morgen</button><button class="btn main" data-act="export">Jetzt sichern</button></div></div>`:''}
-   ${S.routines.length?'':'<div class="empty">Noch keine Routinen. Tippe unten auf das Plus, um eine anzulegen.</div>'}
+   <div class="ring">${ringSvg(p,true)}<div style="flex:1"><b>${tot?(n===tot?T('allDone'):T('doneOf',{a:n,b:tot})):T('nothing')}</b>${tot?`<span>${n===tot?T('allDoneP'):T('left',{n:tot-n})}</span>`:''}</div>${day===t?'':`<button class="btn" data-act="today">${T('toToday')}</button>`}</div>
+   ${backupDue()?`<div class="card" style="margin-bottom:12px"><h3>${T('bkTime')}</h3><p class="hint">${backupText()} ${T('bkHow')}</p><div class="row"><button class="btn" data-act="later">${T('tomorrow')}</button><button class="btn main" data-act="export">${T('bkNow')}</button></div></div>`:''}
+   ${S.routines.length?'':`<div class="empty">${T('noRout')}</div>`}
    <div class="list">${plan.map(card).join('')}</div>
-   ${rest.length?`<section class="other"><h2>Für andere Tage geplant</h2><p>Steht ${day===t?'heute':'an diesem Tag'} nicht an. Du kannst trotzdem etwas eintragen.</p><div class="list">${rest.map(card).join('')}</div></section>`:''}
+   ${rest.length?`<section class="other"><h2>${T('otherH')}</h2><p>${T('otherP')}</p><div class="list">${rest.map(card).join('')}</div></section>`:''}
   </main>`;
 }
 function card(r){
   const a=amount(r,day), g=cfg(r,day).goal, ok=a>=g, s=streak(r), note=noteOf(r), u=updText(r);
   const simple=!r.add.length&&g<=1;
-  const b=(n,l)=>`<button class="btn" data-act="add" data-v="${r.id}" data-n="${n}" aria-label="${esc(r.name)}: ${l}" ${n<0&&!a?'disabled':''}>${l}</button>`;
+  const b=(n,l)=>`<button class="btn num" data-act="add" data-v="${r.id}" data-n="${n}" aria-label="${esc(r.name)}: ${l}" ${n<0&&!a?'disabled':''}>${ltr(l)}</button>`;
   return `<div class="card">
-   <div class="top">${dot(r,ok?ic('check'):'')}
-    <div class="title"><h3>${esc(r.name)}</h3><small>Ziel: ${fmt(g)} ${esc(un(r.unit,g))}, ${daysText(cfg(r,day).days)}</small></div>
-    ${s?`<div class="streak"><b>${s}</b> in Folge</div>`:''}</div>
-   ${note?`<button class="note" data-act="note" data-v="${r.id}" aria-label="Notiz bearbeiten">${ic('note')}<span>${esc(note.t)}<small>Bis ${keyOf(new Date(note.exp))===todayKey()?'heute':'morgen'}, 14 Uhr</small></span></button>`:''}
-   <div class="bar"><i style="width:${Math.min(100,a/g*100)}%;background:${ok?'var(--done)':r.color}"></i></div>
-   <div class="ctrl"><div class="amt"><b>${fmt(a)}</b> / ${fmt(g)} ${esc(un(r.unit,g))}</div>
-    <div class="btns">${r.sub?b(-r.sub,'−'+fmt(r.sub)):''}${r.add.map(n=>b(n,'+'+fmt(n))).join('')}${simple?`<button class="btn ${ok?'':'ok'}" data-act="toggle" data-v="${r.id}">${ok?'Rückgängig':'Erledigt'}</button>`:''}<button class="btn" data-act="amount" data-v="${r.id}" aria-label="${esc(r.name)}: Zahl eingeben">${ic('pen')}</button></div></div>
-   <div class="foot"><span>${u}</span>${note?'':`<button class="link" data-act="note" data-v="${r.id}">${ic('note')}Notiz</button>`}</div></div>`;
+   <div class="top"><span class="tick" style="border-color:${r.color};${ok?`background:${r.color};color:${inkOn(r.color)}`:''}">${ok?ic('check'):''}</span>
+    <div class="title"><h3>${nm(r)}</h3><small>${T('goalOf',{g:qty(g,r.unit)})}${sep()}${daysText(cfg(r,day).days)}</small></div>
+    ${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
+   ${note?`<button class="note" data-act="note" data-v="${r.id}" aria-label="${T('noteEdit')}">${ic('note')}<span><bdi>${esc(note.t)}</bdi><small>${T('noteUntil',{d:T(keyOf(new Date(note.exp))===todayKey()?'today':'tomorrow')})}</small></span></button>`:''}
+   <div class="meter"><i style="width:${Math.min(100,a/g*100)}%;background:${r.color}"></i></div>
+   <div class="ctrl"><div class="amt"><b>${fmt(a)}</b> / ${qty(g,r.unit)}</div>
+    <div class="btns">${r.sub?b(-r.sub,'−'+fmt(r.sub)):''}${r.add.map(n=>b(n,'+'+fmt(n))).join('')}${simple?`<button class="btn ${ok?'':'main'}" data-act="toggle" data-v="${r.id}">${T(ok?'undo':'doneB')}</button>`:''}<button class="btn" data-act="amount" data-v="${r.id}" aria-label="${esc(T('enterA',{n:r.name}))}">${ic('pen')}</button></div></div>
+   <div class="foot"><span>${u}</span>${note?'':`<button class="link" data-act="note" data-v="${r.id}">${ic('note')}${T('note')}</button>`}</div></div>`;
 }
 
 /* ---------- Überblick ---------- */
@@ -537,13 +805,12 @@ const sumOf=(r,keys)=>round2(keys.reduce((s,k)=>s+amount(r,k),0));
 function statsView(){
   const keys=lastDays(7), q=rate(lastDays(30),S.routines);
   const active=Object.keys(S.log).filter(k=>S.routines.some(r=>amount(r,k))).length;
-  return `<header><div class="hrow"><div><h1>Überblick</h1><small>Die letzten 7 Tage</small></div><button class="hbtn" data-act="tab" data-v="detail">Mehr Statistik${ic('right')}</button></div></header>
-  <main>
-   <div class="kpi"><div><b>${q.tot?pct(q.p):'–'}</b><span>erfüllt in 30 Tagen</span></div><div><b>${Math.max(0,...S.routines.map(streak))}</b><span>beste laufende Serie</span></div><div><b>${active}</b><span>aktive Tage</span></div></div>
-   <h2 class="sec">Pro Routine</h2>
-   <div class="list">${S.routines.map(r=>{const sum=sumOf(r,keys);
-     return `<div class="card"><div class="top">${dot(r)}<div class="title"><h3>${esc(r.name)}</h3><small>${fmt(sum)} ${esc(un(r.unit,sum))} in 7 Tagen</small></div><div class="streak"><b>${streak(r)}</b> in Folge</div></div>
-     <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/cfg(r,k).goal);return `<div><u class="${a||due(r,k)?'':'no'}" role="img" aria-label="${WDL[wd(k)]}: ${fmt(a)} ${esc(un(r.unit,a))}">${a?`<i style="background:${r.color};opacity:${.3+p*.7}"></i>`:''}</u>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||'<div class="empty">Noch keine Daten.</div>'}</div>
+  return bar(T('overview'),'',`<button class="hbtn" data-act="tab" data-v="detail">${T('moreSt')}${ic('right')}</button>`)+`<main>
+   <div class="kpi"><div><b>${q.tot?pct(q.p):'–'}</b><span>${T('k30')}</span></div><div><b>${Math.max(0,...S.routines.map(streak))}</b><span>${T('kRun')}</span></div><div><b>${active}</b><span>${T('kAct')}</span></div></div>
+   <h2 class="sec">${T('last7')}</h2>
+   <div class="list">${S.routines.map(r=>{const sum=sumOf(r,keys),s=streak(r);
+     return `<div class="card"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${T('in7',{x:qty(sum,r.unit)})}</small></div>${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
+     <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/cfg(r,k).goal);return `<div><u class="${a||due(r,k)?'':'no'}" role="img" aria-label="${WDL[wd(k)]}: ${qty(a,r.unit)}">${a?`<i style="background:${r.color};opacity:${.3+p*.7}"></i>`:''}</u>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||`<div class="empty">${T('noData')}</div>`}</div>
   </main>`;
 }
 
@@ -555,47 +822,46 @@ function period(){
   return a;
 }
 function buckets(keys){
-  if(st.range<=30)return keys.map(k=>({keys:[k],label:st.range===7?WD[wd(k)]:parseKey(k).getDate()+'.'+(parseKey(k).getMonth()+1)+'.',name:WD[wd(k)]+', '+longDate(k)}));
-  if(st.range===90){const a=[];for(let e=keys.length;e>0;e-=7){const w=keys.slice(Math.max(0,e-7),e),f=parseKey(w[0]);a.unshift({keys:w,label:f.getDate()+'.'+(f.getMonth()+1)+'.',name:longDate(w[0])+' bis '+longDate(w[w.length-1])})}return a}
+  if(st.range<=30)return keys.map(k=>({keys:[k],label:st.range===7?WD[wd(k)]:shortDate(k),name:(L===5?WDL:WD)[wd(k)]+sep()+longDate(k)}));
+  if(st.range===90){const a=[];for(let e=keys.length;e>0;e-=7){const w=keys.slice(Math.max(0,e-7),e);a.unshift({keys:w,label:shortDate(w[0]),name:cap(T('toR',{a:longDate(w[0]),b:longDate(w[w.length-1])}))})}return a}
   const m=new Map();for(const k of keys){const id=k.slice(0,7);if(!m.has(id))m.set(id,[]);m.get(id).push(k)}
-  return [...m.values()].map(w=>{const f=parseKey(w[0]);return {keys:w,label:f.toLocaleDateString('de-DE',{month:'short'})[0],name:f.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}});
+  return [...m.values()].map(w=>({keys:w,label:L===5?String(+w[0].slice(5,7)):dateL(w[0],{month:'short'})[0].toLocaleUpperCase(LOC),name:cap(dateL(w[0],{month:'long',year:'numeric'}))}));
 }
 function scope(){return st.rid==='all'?S.routines:[find(st.rid)]}
 function chartData(){
   const one=st.rid!=='all',rs=scope();
   return buckets(period()).map(b=>{
-    if(one){const v=sumOf(rs[0],b.keys);return {...b,v,text:`${b.name}: <b>${fmt(v)} ${esc(un(rs[0].unit,v))}</b>`}}
-    const q=rate(b.keys,rs);return {...b,v:q.p||0,text:`${b.name}: <b>${q.tot?`${q.hit} von ${q.tot} erledigt (${pct(q.p)})`:'nichts geplant'}</b>`};
+    if(one){const v=sumOf(rs[0],b.keys);return {...b,v,text:`${b.name}: <b>${qty(v,rs[0].unit)}</b>`}}
+    const q=rate(b.keys,rs);return {...b,v:q.p||0,text:`${b.name}: <b>${q.tot?`${T('doneOf',{a:q.hit,b:q.tot})} (${pct(q.p)})`:T('noPlan')}</b>`};
   });
 }
 function calText(k){
   const rs=scope();
-  if(st.rid!=='all'){const a=amount(rs[0],k);return `${longDate(k)}: <b>${fmt(a)} ${esc(un(rs[0].unit,a))}</b>${due(rs[0],k)?'':' (nicht geplant)'}`}
-  const q=rate([k],rs);return `${longDate(k)}: <b>${q.tot?`${q.hit} von ${q.tot} erledigt`:'nichts geplant'}</b>`;
+  if(st.rid!=='all')return `${longDate(k)}: <b>${qty(amount(rs[0],k),rs[0].unit)}</b>${due(rs[0],k)?'':` (${T('notPl')})`}`;
+  const q=rate([k],rs);return `${longDate(k)}: <b>${q.tot?T('doneOf',{a:q.hit,b:q.tot}):T('noPlan')}</b>`;
 }
 function detailView(){
-  const head=`<header><div class="hrow" style="justify-content:flex-start"><button class="hbtn round" data-act="tab" data-v="stats" aria-label="Zurück zum Überblick">${ic('left')}</button><h1 style="font-size:28px">Statistik</h1></div></header>`;
-  if(!S.routines.length)return head+'<main><div class="empty">Sobald du Routinen hast, siehst du hier deine Auswertung.</div></main>';
+  const head=bar(T('stats'),backBtn('stats'));
+  if(!S.routines.length)return head+`<main><div class="empty">${T('noStats')}</div></main>`;
   if(st.rid!=='all'&&!find(st.rid))st.rid='all';
   const rs=scope(),one=st.rid!=='all',r=rs[0],keys=period(),q=rate(keys,rs),t=todayKey();
-  // Kennzahlen
+  const kp=(b,s)=>`<div><b>${b}</b><span>${s}</span></div>`;
   let k2='';
   if(one){
-    const sum=sumOf(r,keys),top=keys.reduce((m,k)=>amount(r,k)>amount(r,m)?k:m,keys[0]),act=keys.filter(k=>amount(r,k)).length;
-    k2=`<div><b>${fmt(sum)}</b><span>${esc(un(r.unit,sum))} insgesamt</span></div><div><b>${act?fmt(sum/act):'–'}</b><span>${esc(r.unit)} im Schnitt pro aktivem Tag</span></div><div><b>${best(r)}</b><span>längste Serie, jetzt ${streak(r)}</span></div><div><b>${act?fmt(amount(r,top)):'–'}</b><span>bester Tag${act?', '+longDate(top):''}</span></div><div><b>${act}</b><span>aktive Tage</span></div>`;
+    const sum=sumOf(r,keys),top=keys.reduce((m,k)=>amount(r,k)>amount(r,m)?k:m,keys[0]),act=keys.filter(k=>amount(r,k)).length,u=esc(un(r.unit));
+    k2=kp(fmt(sum),T('total',{u}))+kp(act?fmt(sum/act):'–',T('avg',{u}))+kp(best(r),T('longNow',{n:streak(r)}))+kp(act?fmt(amount(r,top)):'–',T('bestDay')+(act?` (${longDate(top)})`:''))+kp(act,T('kAct'));
   }else{
     const bs=rs.map(x=>[best(x),x]).sort((a,b)=>b[0]-a[0])[0];
     const perf=keys.filter(k=>{const d=rate([k],rs);return d.tot&&d.hit===d.tot}).length;
-    k2=`<div><b>${fmt(q.hit)}</b><span>von ${fmt(q.tot)} geplanten Zielen erledigt</span></div><div><b>${perf}</b><span>Tage, an denen alles geschafft war</span></div><div><b>${bs[0]}</b><span>längste Serie${bs[0]?', '+esc(bs[1].name):''}</span></div>`;
+    k2=kp(fmt(q.hit),T('ofGoals',{n:fmt(q.tot)}))+kp(perf,T('perfect'))+kp(bs[0],T('longest')+(bs[0]?` (${nm(bs[1])})`:''));
   }
-  let cmp='';
-  if(st.range!==365){const pr=rate(keys.map(k=>shift(k,-st.range)),rs);if(pr.tot&&q.tot){const d=Math.round(q.p*100)-Math.round(pr.p*100);cmp=d?`, ${Math.abs(d)} Prozentpunkt${Math.abs(d)===1?'':'e'} ${d>0?'mehr':'weniger'} als davor`:', genauso viel wie davor'}}
+  let ful=T('ful');
+  if(st.range!==365){const pr=rate(keys.map(k=>shift(k,-st.range)),rs);if(pr.tot&&q.tot)ful=T('vs',{p:pct(pr.p)})}
   // Verlauf
   const data=chartData();if(st.sel===null||st.sel>=data.length)st.sel=data.length-1;
   const daily=st.range<=30, showGoal=one&&daily, max=one?Math.max(...data.map(d=>d.v),showGoal?r.goal:0)||1:1;
   const lab=st.range===7||st.range===365?`<div class="xax">${data.map(d=>`<span>${d.label}</span>`).join('')}</div>`:`<div class="xax ends"><span>${data[0].label}</span><span>${data[data.length>>1].label}</span><span>${data[data.length-1].label}</span></div>`;
-  const per=daily?'Tag':st.range===90?'Woche':'Monat';
-  // Wochentage
+  const per=T(daily?'perDay':st.range===90?'perWeek':'perMonth');
   const wds=ALL.map(i=>rate(keys.filter(k=>wd(k)===i),rs));
   // Kalender
   const [y,m]=st.month.split('-').map(Number), first=new Date(y,m-1,1), len=new Date(y,m,0).getDate();
@@ -606,55 +872,67 @@ function detailView(){
     return `<button data-act="cal" data-v="${k}" class="${p>.6?'hi ':''}${plan||p?'':'no '}${k===st.cal?'on':''}" aria-label="${calText(k).replace(/<\/?b>/g,'')}" ${k>t?'disabled':''}>${p?`<i style="opacity:${.2+p*.8}"></i>`:''}<span>${i+1}</span></button>`;
   }).join('');
   return head+`<main>
-   <div class="seg">${[[7,'7 Tage'],[30,'30 Tage'],[90,'90 Tage'],[365,'1 Jahr']].map(([v,l])=>`<button data-act="range" data-v="${v}" aria-pressed="${st.range===v}" class="${st.range===v?'on':''}">${l}</button>`).join('')}</div>
-   <div class="pickr"><select class="field" id="st-r" aria-label="Routine auswählen"><option value="all">Alle Routinen</option>${S.routines.map(x=>`<option value="${x.id}" ${x.id===st.rid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${ic('down')}</div>
-   <div class="kpi two" style="margin-top:14px"><div><b>${q.tot?pct(q.p):'–'}</b><span>erfüllt${cmp}</span></div>${k2}</div>
-   <h2 class="sec">${one?`${esc(r.unit)} pro ${per}`:`Erfüllt pro ${per}`}</h2>
+   <div class="seg">${[7,30,90,365].map(v=>`<button data-act="range" data-v="${v}" aria-pressed="${st.range===v}" class="${st.range===v?'on':''}">${T('r'+v)}</button>`).join('')}</div>
+   <div class="pickr" style="margin-top:10px"><select class="field" id="st-r" aria-label="${T('pickR')}"><option value="all">${T('allR')}</option>${S.routines.map(x=>`<option value="${x.id}" ${x.id===st.rid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${ic('down')}</div>
+   <div class="kpi two" style="margin-top:12px">${kp(q.tot?pct(q.p):'–',ful)}${k2}</div>
+   <h2 class="sec">${one?cap(esc(un(r.unit))):cap(T('ful'))} ${per}</h2>
    <div class="card"><p class="read" id="read">${data[st.sel].text}</p>
-    <div class="plot"><div class="yax"><span>${one?fmt(max):'100 %'}</span><span>${one?fmt(max/2):'50 %'}</span><span>0</span></div>
+    <div class="plot"><div class="yax"><span>${one?fmt(max):pct(1)}</span><span>${one?fmt(max/2):pct(.5)}</span><span>0</span></div>
      <div class="area"><div class="bars">${data.map((d,i)=>`<button data-act="sel" data-v="${i}" class="${i===st.sel?'on':''}" aria-label="${d.text.replace(/<\/?b>/g,'')}"><i style="height:${d.v/max*100}%"></i></button>`).join('')}</div>${showGoal?`<div class="goal" style="bottom:${r.goal/max*100}%"></div>`:''}</div>${lab}</div>
-    <p class="hint">${showGoal?`Gestrichelte Linie: dein Ziel (${fmt(r.goal)}). `:''}Tippe auf einen Balken für Details.</p></div>
-   <h2 class="sec">Nach Wochentag</h2>
+    <p class="hint">${showGoal?T('dash',{g:fmt(r.goal)})+' ':''}${T('tapBar')}</p></div>
+   <h2 class="sec">${T('byWd')}</h2>
    <div class="card"><div>${wds.map((w,i)=>`<div class="hb"><span>${WD[i]}</span><u><i style="width:${(w.p||0)*100}%"></i></u><b>${w.tot?pct(w.p):'–'}</b></div>`).join('')}</div></div>
-   <h2 class="sec">Kalender</h2>
-   <div class="card"><div class="hrow"><button class="btn" data-act="month" data-v="-1" aria-label="Vorheriger Monat">${ic('left')}</button><h3>${first.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</h3><button class="btn" data-act="month" data-v="1" aria-label="Nächster Monat" ${st.month>=t.slice(0,7)?'disabled':''}>${ic('right')}</button></div>
+   <h2 class="sec">${T('cal')}</h2>
+   <div class="card"><div class="hrow"><button class="btn" data-act="month" data-v="-1" aria-label="${T('prevM')}">${ic('left')}</button><h3>${cap(first.toLocaleDateString(LOC,{month:'long',year:'numeric'}))}</h3><button class="btn" data-act="month" data-v="1" aria-label="${T('nextM')}" ${st.month>=t.slice(0,7)?'disabled':''}>${ic('right')}</button></div>
     <div class="cal">${WD.map(w=>`<span>${w}</span>`).join('')}${'<span></span>'.repeat((first.getDay()+6)%7)}${cells}</div>
-    <p class="read" id="calread">${calText(st.cal)}</p><p class="hint">Je kräftiger die Farbe, desto mehr hast du geschafft.</p></div>
-   ${one?'':`<h2 class="sec">Alle Routinen im Vergleich</h2><div class="list">${rs.map(x=>{const c=rate(keys,[x]),s=sumOf(x,keys);return `<button class="card" style="text-align:left" data-act="one" data-v="${x.id}"><div class="top">${dot(x)}<div class="title"><h3>${esc(x.name)}</h3></div>${ic('right')}</div><div class="facts"><span><b>${c.tot?pct(c.p):'–'}</b>erfüllt</span><span><b>${fmt(s)}</b>${esc(un(x.unit,s))}</span><span><b>${streak(x)}</b>in Folge</span><span><b>${best(x)}</b>längste Serie</span></div></button>`}).join('')}</div>`}
+    <p class="read" id="calread">${calText(st.cal)}</p><p class="hint">${T('calP')}</p></div>
+   ${one?'':`<h2 class="sec">${T('comp')}</h2><div class="list">${rs.map(x=>{const c=rate(keys,[x]),s=sumOf(x,keys);return `<button class="card" style="text-align:start" data-act="one" data-v="${x.id}"><div class="top">${sq(x.color)}<div class="title"><h3>${nm(x)}</h3></div>${ic('right')}</div><div class="facts"><span><b>${c.tot?pct(c.p):'–'}</b>${T('ful')}</span><span><b>${fmt(s)}</b>${esc(un(x.unit,s))}</span><span><b>${streak(x)}</b>${T('runNow')}</span><span><b>${best(x)}</b>${T('longest')}</span></div></button>`}).join('')}</div>`}
   </main>`;
 }
 
-/* ---------- Routinen verwalten ---------- */
+/* ---------- Routinen verwalten, Einstellungen ---------- */
 function manageView(){
-  return `<header><h1 style="font-size:32px">Routinen</h1><small>Hinzufügen, ändern, löschen</small></header>
-  <main>
-   <div class="list">${S.routines.map(manageCard).join('')||'<div class="empty">Noch keine Routinen.</div>'}</div>
-   <button class="big" style="margin-top:14px" data-act="new">Neue Routine</button>
-   <h2 class="sec">Profil</h2>
-   <div class="card"><div class="top">${dot({name:S.user.name,color:'#13644f'})}<div class="title"><h3>${esc(S.user.name)}</h3><small>Nur auf diesem Handy gespeichert, ohne Passwort</small></div><button class="btn" data-act="rename" aria-label="Namen ändern">${ic('pen')}</button></div></div>
-   <h2 class="sec">Datensicherung</h2>
-   <div class="card"><p class="hint">Deine Daten liegen nur auf diesem Gerät. Mit der Sicherung holst du sie zurück oder überträgst sie auf ein anderes Handy.</p><p class="hint"><b>${backupText()}</b></p><p class="hint" id="persist">${persistText()}</p>
-    <div class="row"><button class="btn" data-act="export">Sicherung kopieren</button><button class="btn" data-act="import">Sicherung einfügen</button></div></div>
-   <button class="danger" style="margin-top:18px" data-act="reset">Alles zurücksetzen</button>
+  return bar(T('routines'),'',`<button class="hbtn" data-act="tab" data-v="settings">${ic('gear')}${T('settings')}</button>`)+`<main>
+   <div class="list">${S.routines.map(manageCard).join('')||`<div class="empty">${T('noRout')}</div>`}</div>
+   <button class="big" style="margin-top:14px" data-act="new">${T('newR')}</button>
   </main>`;
 }
+function settingsView(){
+  const u=S.ui, cur=isDark()?u.dark:u.light;
+  const pal=(list,kind)=>`<div class="pals" role="group">${list.map(x=>`<button class="pal ${u[kind]===x?'on':''}" aria-pressed="${u[kind]===x}" data-act="pal-${kind}" data-v="${x}"><span data-t="${x}" aria-hidden="true"><i></i><u></u><u></u></span>${TH[x][L]}</button>`).join('')}</div>`;
+  const pals=u.mode==='auto'?`<span class="sub">${T('light')}</span>${pal(LIGHTS,'light')}<span class="sub">${T('dark')}</span>${pal(DARKS,'dark')}<p class="hint">${T('autoP')}</p>`:u.mode==='dark'?pal(DARKS,'dark'):pal(LIGHTS,'light');
+  return bar(T('settings'),backBtn('manage'))+`<main>
+   <div class="rows"><button class="frow" data-act="rename" aria-label="${T('nEdit')}"><span>${T('nameR')}</span><span class="val"><bdi>${esc(S.user.name)}</bdi></span>${ic('right')}</button>
+    <label class="frow"><span>${T('lang')}</span>${langSel('')}${ic('down')}</label></div>
+   <h2 class="sec">${T('look')}</h2>
+   <div class="card"><div class="seg c3">${['auto','light','dark'].map(m=>`<button data-act="mode" data-v="${m}" aria-pressed="${u.mode===m}" class="${u.mode===m?'on':''}">${T(m)}</button>`).join('')}</div>${pals}</div>
+   <h2 class="sec">${T('bkH')}</h2>
+   <div class="card"><p class="hint">${T('bkP')}</p><p class="hint"><b>${backupText()}</b></p><p class="hint" id="persist">${persistText()}</p>
+    <div class="row"><button class="btn" data-act="export">${T('bkCopy')}</button><button class="btn" data-act="import">${T('bkPaste')}</button></div></div>
+   <button class="danger" style="margin-top:14px" data-act="reset">${T('reset')}</button>
+  </main>`;
+}
+function setUi(o){Object.assign(S.ui,o);save();applyTheme();render()}
 
 /* ---------- Fenster ---------- */
 const veil=$('veil'), sheet=$('sheet');
 let form=null, target=null;
 function openSheet(html,focusId){
-  sheet.innerHTML=html;sheet.scrollTop=0;
+  sheet.style.cssText='';sheet.innerHTML=html;sheet.scrollTop=0;
   veil.classList.add('show');$('shell').classList.add('lock');$('shell').inert=true;
   const f=focusId&&$(focusId);
   if(f){f.focus({preventScroll:true});if(f.select)f.select()}else sheet.focus({preventScroll:true});
+  queueHist();
 }
 function closeSheet(){
   if(document.activeElement)document.activeElement.blur();
   veil.classList.remove('show');$('shell').classList.remove('lock');$('shell').inert=false;form=null;
   if(dirty)render();
+  queueHist();
 }
+const two=(act,l=T('saveB'))=>`<div class="row"><button class="big alt" data-act="close">${T('cancel')}</button><button class="big" ${act}>${l}</button></div>`;
 function confirmBox(text,info,yes,cb){
-  openSheet(`<h2>${esc(text)}</h2><p>${esc(info)}</p><div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big red" id="c-yes">${esc(yes)}</button></div>`);
+  openSheet(`<h2>${esc(text)}</h2><p>${esc(info)}</p><div class="row"><button class="big alt" data-act="close">${T('cancel')}</button><button class="big red" id="c-yes">${esc(yes)}</button></div>`);
   $('c-yes').onclick=()=>{closeSheet();cb()};
 }
 
@@ -663,39 +941,67 @@ function openForm(r){
   const list=items();
   form={name:'',unit:'Seiten',goal:1,days:ALL,color:COLORS.find(c=>!list.some(x=>x.color===c))||COLORS[list.length%COLORS.length],...r,picked:false,open:null};
   form.days=[...form.days];
-  const def=defBtns(form.goal), add=form.add||def.add, sub=form.sub===undefined?def.sub:form.sub;
-  form.auto=add.join()===def.add.join()&&sub===def.sub;
+  const def=defBtns(form.goal);
+  form.add=[...(form.add||def.add)];if(form.sub===undefined)form.sub=def.sub;
+  form.auto=form.add.join()===def.add.join()&&form.sub===def.sub;
+  form.own=[];
   const units=[...new Set([...UNITS,...list.map(x=>x.unit),form.unit])];
   const row=(id,l)=>`<button class="frow" data-act="fold" data-v="${id}" aria-expanded="false" aria-controls="fold-${id}"><span>${l}</span><span class="val" id="s-${id}"></span>${ic('down')}</button>`;
   const fold=(id,h)=>`<div class="fold" id="fold-${id}"><div><div class="in">${h}</div></div></div>`;
-  const sw=c=>`<button style="background:${c}" data-act="color" data-v="${c}" aria-label="Farbe ${c}"></button>`;
-  openSheet(`<h2>${form.id?'Routine ändern':'Neue Routine'}</h2>
-   <input class="field name" id="f-name" aria-label="Name der Routine" placeholder="Was möchtest du machen?" value="${esc(form.name)}" maxlength="40" enterkeyhint="done" autocomplete="off">
+  const sw=c=>`<button style="background:${c}" data-act="color" data-v="${c}" aria-label="${T('color')} ${c}"></button>`;
+  openSheet(`<h2>${T(form.id?'editR':'newR')}</h2>
+   <input class="field name" id="f-name" aria-label="${T('nameA')}" placeholder="${T('namePh')}" value="${esc(form.name)}" maxlength="40" enterkeyhint="done" autocomplete="off">
    <div class="rows">
-    <label class="frow"><span>Ziel pro Tag</span><input id="f-goal" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${plain(form.goal)}"></label>
-    ${row('unit','Einheit')}${fold('unit',`<div class="chips">${units.map(u=>`<button class="chip" data-act="unit" data-v="${esc(u)}">${esc(u)}</button>`).join('')}</div><label class="lab">Eigene Einheit<input class="field" id="f-unit" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(form.unit)}"></label>`)}
-    ${row('days','Tage')}${fold('days',`<div class="days">${WD.map((d,i)=>`<button data-act="day" data-v="${i}" aria-label="${WDL[i]}">${d}</button>`).join('')}</div><div class="chips"><button class="chip" data-act="preset" data-v="0123456">Täglich</button><button class="chip" data-act="preset" data-v="01234">Mo–Fr</button><button class="chip" data-act="preset" data-v="56">Sa + So</button></div>`)}
-    ${row('color','Farbe')}${fold('color',`<span class="sub">Standardfarben</span><div class="colors">${COLORS.map(sw).join('')}</div>${S.recent.length?`<span class="sub">Zuletzt gewählt</span><div class="colors">${S.recent.map(sw).join('')}</div>`:''}<span class="sub">Farbspektrum</span><div class="spec" id="spec" tabindex="0" role="slider" aria-label="Farbe aus dem Spektrum wählen, mit Pfeiltasten" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><canvas width="180" height="66"></canvas><i></i></div>`)}
-    ${row('btn','Zählknöpfe')}${fold('btn',`<div class="three"><label class="lab">Minus<input class="field" id="f-s" inputmode="decimal" autocomplete="off" placeholder="aus" value="${plain(sub)}"></label><label class="lab">Plus 1<input class="field" id="f-a" inputmode="decimal" autocomplete="off" placeholder="aus" value="${plain(add[0])}"></label><label class="lab">Plus 2<input class="field" id="f-b" inputmode="decimal" autocomplete="off" placeholder="aus" value="${plain(add[1])}"></label></div><p class="hint">Um wie viel soll ein Tipp zählen? Leer lassen heißt: kein Knopf. Die Zahl direkt eingeben kannst du immer.</p>`)}
+    <label class="frow"><span>${T('goalDay')}</span><input id="f-goal" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${plain(form.goal)}"></label>
+    ${row('unit',T('unit'))}${fold('unit',`<div class="chips">${units.map(u=>`<button class="chip" data-act="unit" data-v="${esc(u)}">${esc(un(u))}</button>`).join('')}</div><label class="lab">${T('ownU')}<input class="field" id="f-unit" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(un(form.unit))}"></label>`)}
+    ${row('btn',T('steps'))}${fold('btn',`<span class="sub">${T('stAdd')}</span><div class="chips" id="st-add"></div><span class="sub">${T('stSub')}</span><div class="chips" id="st-sub"></div>
+     <div><label class="sub" for="f-own">${T('stOwn')}</label><div class="own" dir="ltr"><button class="btn" data-act="own" data-v="-" aria-label="${T('stSubA')}">−</button><input class="field" id="f-own" inputmode="decimal" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="own" data-v="+" aria-label="${T('stAddA')}">+</button></div></div><p class="hint">${T('stP')}</p>`)}
+    ${row('days',T('days'))}${fold('days',`<div class="days">${WD.map((d,i)=>`<button data-act="day" data-v="${i}" aria-label="${WDL[i]}">${d}</button>`).join('')}</div><div class="chips">${[ALL,[0,1,2,3,4],[5,6]].map(d=>`<button class="chip" data-act="preset" data-v="${d.join('')}">${cap(daysText(d))}</button>`).join('')}</div>`)}
+    ${row('color',T('color'))}${fold('color',`<span class="sub">${T('stdCol')}</span><div class="colors">${COLORS.map(sw).join('')}</div>${S.recent.length?`<span class="sub">${T('recCol')}</span><div class="colors">${S.recent.map(sw).join('')}</div>`:''}<span class="sub">${T('spec')}</span><div class="spec" id="spec" tabindex="0" role="slider" aria-label="${T('spec')}" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><canvas width="180" height="66"></canvas><i></i></div>`)}
    </div>
    <p class="err" id="f-err" role="alert"></p>
-   <div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" data-act="save-form">Speichern</button></div>
-   ${form.id?`<button class="danger" data-act="ask-del" data-v="${form.id}">Routine löschen</button>`:''}`);
+   ${two('data-act="save-form"')}
+   ${form.id?`<button class="danger" data-act="ask-del" data-v="${form.id}">${T('delR')}</button>`:''}`);
   drawSpec();syncForm();
 }
 function syncForm(){
-  $('s-unit').textContent=form.unit||'–';
-  $('s-days').textContent=form.days.length?daysText(form.days).replace('täglich','Täglich'):'Keine';
+  $('s-unit').textContent=un(form.unit)||'–';
+  $('s-days').textContent=form.days.length?cap(daysText(form.days)):T('none');
   $('s-color').innerHTML=`<i class="sw" style="background:${form.color}"></i>`;
   const g=num($('f-goal').value);
-  if(form.auto){const d=defBtns(g);$('f-a').value=plain(d.add[0]);$('f-b').value='';$('f-s').value=plain(d.sub)}
-  const v=id=>num($(id).value)||0;
-  $('s-btn').textContent=btnText([v('f-a'),v('f-b')].filter(Boolean),v('f-s'))||(g<=1?'„Erledigt“':'Nur Zahl eingeben');
-  sheet.querySelectorAll('[data-act=unit]').forEach(b=>b.classList.toggle('on',b.dataset.v===form.unit));
+  if(form.auto&&g>0){const d=defBtns(g);form.add=d.add;form.sub=d.sub}
+  syncSteps(g);
+  sheet.querySelectorAll('[data-act=unit]').forEach(b=>{const on=b.dataset.v===form.unit;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   sheet.querySelectorAll('[data-act=day]').forEach(b=>{const on=form.days.includes(+b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   sheet.querySelectorAll('[data-act=color]').forEach(b=>b.classList.toggle('on',b.dataset.v.toLowerCase()===form.color.toLowerCase()));
   const [h,,l]=toHsl(form.color), m=$('spec').querySelector('i');
   m.style.left=h/360*100+'%';m.style.top=Math.max(0,Math.min(1,(88-l)/66))*100+'%';m.style.background=form.color;$('spec').setAttribute('aria-valuenow',Math.round(h));
+}
+// Schritte: Vorschläge passend zum Ziel, dazu eigene Zahlen
+function syncSteps(g){
+  const asc=a=>[...new Set(a)].sort((x,y)=>x-y);
+  const base=[.5,1,2,5,10,25,50,100].filter(n=>n===1||(n<=g&&(n>.5||g<=5)&&(n<25||g>=50)));
+  const opts=asc([...base,...form.add,form.sub,...form.own].filter(n=>n>0));
+  const chip=(s,n,on)=>`<button class="chip num ${on?'on':''}" aria-pressed="${on}" data-act="step-${s==='+'?'add':'sub'}" data-v="${n}">${ltr((s==='+'?'+':'−')+fmt(n))}</button>`;
+  $('st-add').innerHTML=opts.map(n=>chip('+',n,form.add.includes(n))).join('');
+  $('st-sub').innerHTML=opts.map(n=>chip('-',n,form.sub===n)).join('');
+  const now=[...(form.sub?['−'+fmt(form.sub)]:[]),...asc(form.add).map(n=>'+'+fmt(n))];
+  $('s-btn').innerHTML=now.length?`<bdi dir="ltr" class="minis">${now.map(x=>`<i>${x}</i>`).join('')}</bdi>`:T(g<=1?'doneB':'stNone');
+}
+function pickStep(kind,n){
+  $('f-err').textContent='';
+  if(kind==='sub')form.sub=form.sub===n?0:n;
+  else if(form.add.includes(n))form.add=form.add.filter(x=>x!==n);
+  else if(form.add.length>1){$('f-err').textContent=T('stMax');$('f-err').scrollIntoView({block:'nearest'});return false}
+  else form.add=[...form.add,n];
+  form.auto=false;syncForm();return true;
+}
+function ownStep(s){
+  const n=num($('f-own').value);
+  if(!(n>0)){$('f-err').textContent=T('eStep');$('f-err').scrollIntoView({block:'nearest'});return}
+  const on=s==='+'?form.add.includes(n):form.sub===n;
+  if(!form.own.includes(n))form.own.push(n);
+  if(on||pickStep(s==='+'?'add':'sub',n)){$('f-own').value='';$('f-own').blur();syncForm()}
 }
 function fold(id){
   form.open=form.open===id?null:id;
@@ -704,17 +1010,16 @@ function fold(id){
   if(form.open)setTimeout(()=>{const f=form&&form.open&&$('fold-'+form.open);if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})},260);
 }
 function saveForm(){
-  const fail=(t,id,f)=>{$('f-err').textContent=t;if(f&&form.open!==f)fold(f);if(id)$(id).focus()};
+  const fail=(k,id,f)=>{$('f-err').textContent=T(k);if(f&&form.open!==f)fold(f);if(id)$(id).focus();$('f-err').scrollIntoView({block:'nearest'})};
   const name=$('f-name').value.trim(), goal=num($('f-goal').value);
-  if(!name)return fail('Gib deiner Routine einen Namen.','f-name');
-  if(!(goal>0))return fail('Das Ziel muss eine Zahl größer als 0 sein.','f-goal');
-  if(!form.unit.trim())return fail('Wähle eine Einheit oder gib eine eigene ein.',null,'unit');
-  if(!form.days.length)return fail('Wähle mindestens einen Tag.',null,'days');
-  const b={};
-  for(const id of ['f-a','f-b','f-s']){const s=$(id).value.trim();b[id]=s?num(s):0;if(s&&!(b[id]>0))return fail('Die Zählknöpfe brauchen Zahlen größer als 0. Leer heißt: kein Knopf.',null,'btn')}
+  if(!name)return fail('eName','f-name');
+  if(!(goal>0))return fail('eGoal','f-goal');
+  if(!form.unit.trim())return fail('eUnit',null,'unit');
+  if(!form.days.length)return fail('eDays',null,'days');
+  if($('f-own').value.trim())return fail('stLeft',null,'btn');
   const list=items(), old=form.id&&list.find(x=>x.id===form.id), t=todayKey();
   const r={id:form.id||uid(),name,unit:form.unit.trim(),goal,days:[...form.days].sort(),color:form.color,created:form.created||t,
-    add:[...new Set([b['f-a'],b['f-b']].filter(Boolean))],sub:b['f-s'],hist:old?old.hist:[]};
+    add:[...form.add].sort((a,b)=>a-b),sub:form.sub,hist:old?old.hist:[]};
   if(form.tpl!==undefined)r.tpl=form.tpl;
   if(old){
     // Neues Ziel gilt ab heute, vergangene Tage behalten das alte
@@ -723,7 +1028,7 @@ function saveForm(){
   }else list.push(r);
   if(form.picked)S.recent=[r.color,...S.recent.filter(c=>c.toLowerCase()!==r.color.toLowerCase())].slice(0,6);
   const ok=save();closeSheet();render();
-  if(ok&&S.onboarded)toast(old?'Geändert':'Routine hinzugefügt');
+  if(ok&&S.onboarded)toast(T(old?'changed':'added'));
 }
 
 /* Farbspektrum: waagerecht Farbton, senkrecht Helligkeit */
@@ -740,61 +1045,135 @@ function drawSpec(){
   for(const n of ['pointerup','pointercancel'])el.addEventListener(n,()=>{drag=false});
   el.addEventListener('keydown',e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,4],ArrowDown:[0,-4]}[e.key];if(!d)return;e.preventDefault();const [h,,l]=toHsl(form.color);set(h+d[0],l+d[1])});
 }
-
 /* Zahl direkt eingeben, Notiz, Name */
 function openAmount(r){
   target=r;const g=cfg(r,day).goal;
-  openSheet(`<h2>${esc(r.name)}</h2><div class="numrow"><input class="field" id="a-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Anzahl" value="${String(amount(r,day)).replace('.',',')}"><span>${esc(r.unit)}</span></div>
-   <div class="chips"><button class="chip" data-act="fill" data-v="${String(g).replace('.',',')}">Ziel: ${fmt(g)}</button><button class="chip" data-act="fill" data-v="0">Auf 0 setzen</button></div>
-   <p class="err" id="a-err" role="alert"></p>
-   <div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" data-act="save-amount">Speichern</button></div>`,'a-in');
+  openSheet(`<h2>${nm(r)}</h2><div class="numrow"><input class="field" id="a-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${T('count')}" value="${plain(amount(r,day))}"><span>${esc(un(r.unit))}</span></div>
+   <div class="chips"><button class="chip" data-act="fill" data-v="${plain(g)}">${T('goalOf',{g:fmt(g)})}</button><button class="chip" data-act="fill" data-v="0">${T('zero')}</button></div>
+   <p class="err" id="a-err" role="alert"></p>${two('data-act="save-amount"')}`,'a-in');
 }
 function saveAmount(){
   const v=num($('a-in').value);
-  if(isNaN(v)){$('a-err').textContent='Gib eine Zahl ein, zum Beispiel 12 oder 2,5.';return}
+  if(isNaN(v)){$('a-err').textContent=T('eNum',{a:12,b:fmt(2.5)});return}
   const r=target;closeSheet();change(r,v);
 }
 function change(r,v){
   const before=done(r,day);setAmount(r,day,v);render();
-  if(!before&&done(r,day))toast('Ziel erreicht: '+r.name);
+  if(!before&&done(r,day))toast(T('reached',{n:iso(r.name)}));
 }
 function openNote(r){
   target=r;const n=noteOf(r);
-  openSheet(`<h2>Notiz zu ${esc(r.name)}</h2><textarea id="n-in" maxlength="200" aria-label="Notiz" placeholder="Zum Beispiel: bei Seite 42 weiterlesen">${n?esc(n.t):''}</textarea>
-   <p class="hint">Bleibt bis morgen um 14 Uhr sichtbar und löscht sich dann von selbst.</p>
-   <div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" data-act="save-note">Speichern</button></div>
-   ${n?'<button class="danger" data-act="del-note">Notiz löschen</button>':''}`);
+  openSheet(`<h2>${T('noteTo',{n:nm(r)})}</h2><textarea id="n-in" maxlength="200" dir="auto" aria-label="${T('note')}" placeholder="${T('notePh')}">${n?esc(n.t):''}</textarea>
+   <p class="hint">${T('noteP')}</p>${two('data-act="save-note"')}
+   ${n?`<button class="danger" data-act="del-note">${T('noteDel')}</button>`:''}`);
   if(!n)$('n-in').focus({preventScroll:true});
 }
 function openRename(){
-  openSheet(`<h2>Dein Name</h2><input class="field name" id="r-in" aria-label="Dein Name" maxlength="30" autocomplete="given-name" enterkeyhint="done" value="${esc(S.user.name)}"><p class="err" id="r-err" role="alert"></p><div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" data-act="save-name">Speichern</button></div>`,'r-in');
+  openSheet(`<h2>${T('yourName')}</h2><input class="field name" id="r-in" aria-label="${T('yourName')}" maxlength="30" autocomplete="given-name" enterkeyhint="done" value="${esc(S.user.name)}"><p class="err" id="r-err" role="alert"></p>${two('data-act="save-name"')}`,'r-in');
 }
 
 /* Sicherung */
 function exportData(){
   const txt=JSON.stringify(S);
-  openSheet(`<h2>Sicherung</h2><p class="hint">Kopiere diesen Text in eine Notiz, die mit iCloud oder Google synchronisiert wird.</p><textarea id="x-txt" readonly aria-label="Sicherungstext">${esc(txt)}</textarea>
-   <div class="row"><button class="big alt" data-act="close">Schließen</button><button class="big" id="x-copy">Kopieren</button></div>`);
+  openSheet(`<h2>${T('bkH')}</h2><p class="hint">${T('bkHow')}</p><textarea id="x-txt" dir="ltr" readonly aria-label="${T('bkText')}">${esc(txt)}</textarea>
+   <div class="row"><button class="big alt" data-act="close">${T('close')}</button><button class="big" id="x-copy">${T('copy')}</button></div>`);
   $('x-txt').addEventListener('copy',e=>{const t=e.target;if(t.selectionEnd-t.selectionStart===t.value.length)setTimeout(markBackup)});
   $('x-copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(txt);markBackup();toast('Kopiert, jetzt in eine Notiz einfügen')}
-    catch(e){const t=$('x-txt');if(t){t.focus();t.select();toast('Bitte von Hand kopieren')}}
+    try{await navigator.clipboard.writeText(txt);markBackup();toast(T('copied'))}
+    catch(e){const t=$('x-txt');if(t){t.focus();t.select();toast(T('copyHand'))}}
   };
 }
 function importData(){
-  openSheet(`<h2>Sicherung einfügen</h2><p class="hint">Füge den kopierten Sicherungstext ein. ${S.routines.length?'Deine aktuellen Daten werden ersetzt.':''}</p><textarea id="i-txt" aria-label="Sicherungstext" placeholder="Sicherung hier einfügen"></textarea><p class="err" id="i-err" role="alert"></p>
-   <div class="row"><button class="big alt" data-act="close">Abbrechen</button><button class="big" id="i-go">Wiederherstellen</button></div>`);
+  openSheet(`<h2>${T('bkPaste')}</h2><p class="hint">${T('impP')} ${S.routines.length?T('impRep'):''}</p><textarea id="i-txt" dir="ltr" aria-label="${T('bkText')}"></textarea><p class="err" id="i-err" role="alert"></p>${two('id="i-go"',T('restore'))}`);
   $('i-go').onclick=()=>{
     let n;
-    try{const s=JSON.parse($('i-txt').value);if(!Array.isArray(s.routines)||!s.log||typeof s.log!=='object')throw 0;n=normalize(s)}
-    catch(e){$('i-err').textContent='Das ist keine gültige Sicherung. Kopiere den ganzen Text, von der ersten bis zur letzten Klammer.';return}
+    try{const s=JSON.parse($('i-txt').value);if(!Array.isArray(s.routines)||!s.log||typeof s.log!=='object')throw 0;n=normalize(s);if(!s.ui)n.ui=S.ui}
+    catch(e){$('i-err').textContent=T('impErr');return}
     const typed=draft().name;
     if(n.routines.length)n.onboarded=true;
     if(n.onboarded){delete n.draft;if(!n.user&&S.user)n.user=S.user;if(!n.user&&typed)n.draft={step:1,name:typed,list:[]}}
-    n.lastBackup=Date.now();S=n;purgeNotes();st.rid='all';
-    const ok=save();closeSheet();go('list');askPersist();if(ok)toast('Wiederhergestellt');
+    n.lastBackup=Date.now();S=n;setLang(S.ui.lang);applyTheme();purgeNotes();st.rid='all';
+    const ok=save();closeSheet();go('list');askPersist();if(ok)toast(T('restored'));
   };
 }
+
+/* ---------- Zurück: Wischen vom Rand (iPhone) und Zurück-Geste des Systems (Android) ---------- */
+const isIOS=()=>!/Android/.test(navigator.userAgent)&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const PARENT={stats:'list',manage:'list',detail:'stats',settings:'manage'};
+// Was "zurück" gerade bedeutet: Fenster schließen, eine Ebene hoch oder zu heute
+function backStep(){
+  if(veil.classList.contains('show'))return {sheet:true,run:closeSheet};
+  if(inSetup()){
+    const d=draft();if(S.onboarded||d.step<2)return null;
+    return {html:()=>{const s=d.step;d.step=s-1;const h=setupView();d.step=s;return h},run:q=>{d.step--;save();go('list',q)}};
+  }
+  if(view==='list')return day===todayKey()?null:{html:()=>{const k=day;day=todayKey();const h=pageHtml('list');day=k;return h},run:q=>{day=todayKey();go('list',q)}};
+  const p=PARENT[view];
+  return {html:()=>{if(p==='list')day=todayKey();return pageHtml(p)},run:q=>{if(p==='list')day=todayKey();go(p,q)}};
+}
+function depth(){
+  const s=veil.classList.contains('show')?1:0;
+  if(inSetup())return s+(S.onboarded?0:draft().step-1);
+  return s+({list:day===todayKey()?0:1,stats:1,manage:1,detail:2,settings:2})[view];
+}
+// Der Verlauf des Browsers hat so viele Einträge wie offene Ebenen. Auf dem iPhone übernimmt das eigene Wischen.
+let hd=(history.state&&history.state.d)||0, hWait=0, hTimer=0;
+function queueHist(){clearTimeout(hTimer);hTimer=setTimeout(syncHist,0)}
+function syncHist(){
+  if(isIOS()||hWait)return;
+  const want=depth();
+  try{
+    if(want>hd)while(hd<want)history.pushState({d:++hd},'');
+    else if(want<hd){const n=hd-want;hd=want;hWait=setTimeout(()=>{hWait=0},800);history.go(-n)}
+  }catch(e){}
+}
+addEventListener('popstate',e=>{
+  const d=(e.state&&e.state.d)||0;hd=d;
+  if(hWait){clearTimeout(hWait);hWait=0}
+  else if(!isIOS())for(let i=0;depth()>d&&i<9;i++){const b=backStep();if(!b)break;b.run()}
+  queueHist();
+});
+let sw=null, swBusy=false;
+const under=$('under'), page=$('scroll');
+document.addEventListener('touchstart',e=>{
+  if(sw&&sw.on)swEnd(false);
+  sw=null;if(!isIOS()||swBusy||e.touches.length!==1||!$('splash').hidden&&!$('splash').classList.contains('out'))return;
+  const p=e.touches[0], side=p.clientX<=32?1:p.clientX>=innerWidth-32?-1:0;
+  if(!side||e.target.closest('.spec'))return;
+  const b=backStep();if(b)sw={x:p.clientX,y:p.clientY,side,b,on:false,d:0,t:Date.now()};
+},{passive:true});
+function swMove(e){
+  const p=e.touches[0], dx=(p.clientX-sw.x)*sw.side, dy=Math.abs(p.clientY-sw.y);
+  if(!sw.on){
+    if(dy>Math.abs(dx)&&dy>6||dx<-6){sw=null;return}
+    if(dx>dy&&e.cancelable)e.preventDefault();
+    if(dx<8)return;
+    sw.on=true;
+    if(document.activeElement&&sw.b.sheet)document.activeElement.blur();
+    if(!sw.b.sheet){$('root').classList.remove('enter','reveal');under.innerHTML=sw.b.html();under.hidden=false;page.classList.add('drag')}
+    sw.el=sw.b.sheet?sheet:page;sw.el.style.transition='none';
+  }
+  if(e.cancelable)e.preventDefault();
+  sw.d=Math.max(0,dx-8);sw.el.style.transform=`translateX(${sw.side*sw.d}px)`;
+  if(!sw.b.sheet)under.style.transform=`translateX(${-sw.side*(1-sw.d/innerWidth)*25}%)`;
+}
+function swEnd(ok){
+  const s=sw;sw=null;if(!s||!s.on)return;
+  const go2=ok&&(s.d>innerWidth*.35||(s.d>36&&s.d/(Date.now()-s.t)>.35));
+  swBusy=true;void s.el.offsetWidth;
+  s.el.style.transition=under.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';
+  s.el.style.transform=go2?`translateX(${s.side*100}%)`:'translateX(0)';
+  if(!s.b.sheet)under.style.transform=go2?'none':`translateX(${-s.side*25}%)`;
+  if(go2&&s.b.sheet)s.b.run();
+  setTimeout(()=>{
+    if(go2&&!s.b.sheet)s.b.run(true);
+    s.el.style.transition='none';s.el.style.transform='';under.hidden=true;under.innerHTML='';under.style.cssText='';page.classList.remove('drag');
+    void s.el.offsetWidth;s.el.style.transition='';swBusy=false;
+  },250);
+}
+document.addEventListener('touchmove',e=>{if(sw){if(e.touches.length>1)swEnd(false);else swMove(e)}},{passive:false});
+document.addEventListener('touchend',()=>swEnd(true));
+document.addEventListener('touchcancel',()=>swEnd(false));
 
 /* ---------- Bedienung ---------- */
 const ACT={
@@ -805,7 +1184,8 @@ const ACT={
   new:()=>openForm(null),
   edit:v=>openForm(items().find(r=>r.id===v)),
   up:v=>{const a=items(),i=+v;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];save();render()}},
-  'ask-del':v=>{const r=items().find(x=>x.id===v);confirmBox(`„${r.name}“ löschen?`,S.onboarded?'Alle Einträge dieser Routine werden auch gelöscht. Das lässt sich nicht rückgängig machen.':'Die Routine wird aus deiner Auswahl entfernt.','Löschen',()=>{if(S.onboarded)removeRoutine(v);else{S.draft.list=S.draft.list.filter(x=>x.id!==v);save()}render();toast('Gelöscht')})},
+  
+  'ask-del':v=>{const r=items().find(x=>x.id===v);confirmBox(T('delQ',{n:iso(r.name)}),T(S.onboarded?'delP':'delP0'),T('del'),()=>{if(S.onboarded)removeRoutine(v);else{S.draft.list=S.draft.list.filter(x=>x.id!==v);save()}render();toast(T('deleted'))})},
   add:(v,e)=>{const r=find(v);change(r,amount(r,day)+Number(e.dataset.n))},
   toggle:v=>{const r=find(v);change(r,done(r,day)?0:cfg(r,day).goal)},
   amount:v=>openAmount(find(v)),
@@ -813,11 +1193,14 @@ const ACT={
   'save-amount':saveAmount,
   note:v=>openNote(find(v)),
   'save-note':()=>{const t=$('n-in').value.trim(),old=noteOf(target);if(t){if(!old||old.t!==t)S.notes[target.id]={t,exp:noteEnd()}}else delete S.notes[target.id];save();closeSheet();render()},
-  'del-note':()=>{delete S.notes[target.id];save();closeSheet();render();toast('Notiz gelöscht')},
+  
+  'del-note':()=>{delete S.notes[target.id];save();closeSheet();render()},
   rename:openRename,
-  'save-name':()=>{const n=$('r-in').value.trim();if(!n){$('r-err').textContent='Gib einen Namen ein.';return}S.user.name=n;save();closeSheet();render()},
+  'save-name':()=>{const n=$('r-in').value.trim();if(!n){$('r-err').textContent=T('eWho');return}S.user.name=n;save();closeSheet();render()},
+  mode:v=>setUi({mode:v}), 'pal-light':v=>setUi({light:v}), 'pal-dark':v=>setUi({dark:v}),
+  'step-add':v=>pickStep('add',+v), 'step-sub':v=>pickStep('sub',+v), own:ownStep,
   fold, close:closeSheet, 'save-form':saveForm,
-  unit:v=>{form.unit=v;$('f-unit').value=v;syncForm();fold('unit')},
+  unit:v=>{form.unit=v;$('f-unit').value=un(v);syncForm();fold('unit')},
   day:v=>{v=+v;form.days=form.days.includes(v)?form.days.filter(x=>x!==v):[...form.days,v].sort();syncForm()},
   preset:v=>{form.days=[...v].map(Number);syncForm()},
   color:v=>{form.color=v;form.picked=true;syncForm()},
@@ -826,17 +1209,18 @@ const ACT={
   sel:v=>pickBar(+v),
   cal:(v,e)=>{st.cal=v;document.querySelectorAll('.cal button').forEach(b=>b.classList.toggle('on',b===e));$('calread').innerHTML=calText(v)},
   month:v=>{const [y,m]=st.month.split('-').map(Number);st.month=keyOf(new Date(y,m-1+Number(v),1)).slice(0,7);render()},
+  
   step1:()=>{const d=draft(),n=d.name.trim();if(!n)return;
-    if(S.onboarded){S.user={name:n,since:todayKey()};delete S.draft;save();$('scroll').scrollTop=0;view='list';render();splash('Hallo '+n,'Schön, dass du da bist.')}
+    if(S.onboarded){S.user={name:n,since:todayKey()};delete S.draft;save();$('scroll').scrollTop=0;view='list';render();splash()}
     else{d.step=2;save();go('list')}},
   step:v=>{draft().step=+v;save();go('list')},
-  tpl:v=>{v=+v;openForm(draft().list.find(r=>r.tpl===v)||{...TEMPLATES[v],tpl:v})},
+  tpl:v=>{v=+v;openForm(draft().list.find(r=>r.tpl===v)||{...TEMPLATES[v],name:TPL[v][L],tpl:v})},
   finish:()=>{const d=draft(),t=todayKey();if(!d.list.length)return;
     S.routines=d.list.map(({tpl,...r})=>({...r,created:t}));S.user={name:d.name.trim(),since:t};S.onboarded=true;delete S.draft;save();askPersist();
-    day=t;view='list';render();$('scroll').scrollTop=0;splash('Los geht’s, '+S.user.name,'Deine Liste ist bereit.')},
+    day=t;view='list';render();$('scroll').scrollTop=0;splash()},
   later:()=>{S.remindAfter=Date.now()+DAY;save();render()},
   export:exportData, import:importData,
-  reset:()=>confirmBox('Alles löschen?','Profil, Routinen und alle Einträge werden gelöscht. Das lässt sich nicht rückgängig machen.','Alles löschen',()=>{S=blank();save();day=todayKey();st.rid='all';go('list')})
+  reset:()=>confirmBox(T('resetH'),T('resetP'),T('resetB'),()=>{const ui=S.ui;S=blank();S.ui=ui;save();day=todayKey();st.rid='all';go('list')})
 };
 function pickBar(i){const d=chartData()[i];if(!d)return;st.sel=i;document.querySelectorAll('.bars button').forEach((b,j)=>b.classList.toggle('on',j===i));$('read').innerHTML=d.text}
 document.addEventListener('click',e=>{
@@ -844,14 +1228,16 @@ document.addEventListener('click',e=>{
   const f=ACT[el.dataset.act];if(f)f(el.dataset.v,el);
 });
 document.addEventListener('mouseover',e=>{const b=e.target.closest('.bars button');if(b&&+b.dataset.v!==st.sel)pickBar(+b.dataset.v)});
-document.addEventListener('change',e=>{if(e.target.id==='st-r'){st.rid=e.target.value;st.sel=null;render()}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='st-r'){st.rid=e.target.value;st.sel=null;render()}
+  if(e.target.id==='lang'){S.ui.lang=e.target.value;setLang(S.ui.lang);save();render()}
+});
 document.addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='u-name'){draft().name=e.target.value;$('u-go').disabled=!e.target.value.trim();save()}
   if(!form)return;
-  if(id==='f-unit'){form.unit=e.target.value.trim();syncForm()}
+  if(id==='f-unit'){form.unit=unitKey(e.target.value);syncForm()}
   if(id==='f-goal')syncForm();
-  if(['f-a','f-b','f-s'].includes(id)){form.auto=false;syncForm()}
   $('f-err').textContent='';
 });
 document.addEventListener('keydown',e=>{
@@ -891,28 +1277,28 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 
 /* ---------- Ladebildschirm ---------- */
 let spTimer=0;
-function splash(h,p,ms=1700){
-  const s=$('splash');clearTimeout(spTimer);
+// Begrüßung mit Namen; danach zieht sich die Fläche zur Titelleiste zusammen
+function splash(ms=1500){
+  const s=$('splash'), known=S.user&&S.onboarded;clearTimeout(spTimer);
   s.style.transition='none';s.classList.remove('out');s.style.clipPath='';s.hidden=true;
-  $('sp-h').textContent=h;$('sp-p').textContent=p;
+  $('sp-h').textContent=known?T('hello',{n:iso(S.user.name)}):T('hello0');
+  let p='';
+  if(known){const k=todayKey(),pl=S.routines.filter(r=>due(r,k)),n=pl.filter(r=>!done(r,k)).length;p=!pl.length?T('noneToday'):n?T('openToday',{n}):T('allToday')}
+  $('sp-p').textContent=p;
   void s.offsetWidth;s.hidden=false;void s.offsetWidth;s.style.transition='';
   const leave=()=>{
     clearTimeout(spTimer);s.onclick=null;
-    // Der grüne Bildschirm zieht sich zur Kopfzeile zusammen, darunter steigen die Karten auf
     const head=$('root').querySelector('header,.hero'), b=head?head.getBoundingClientRect().bottom:0, r=$('root');
     r.classList.remove('enter','reveal');void r.offsetWidth;r.classList.add('reveal');
-    s.classList.add('out');s.style.clipPath=`inset(0 0 ${Math.max(0,innerHeight-b)}px 0 round 0 0 28px 28px)`;
+    s.classList.add('out');s.style.clipPath=`inset(0 0 ${Math.max(0,innerHeight-b)}px 0)`;
     spTimer=setTimeout(()=>{s.hidden=true;r.classList.remove('reveal')},1150);
   };
   s.onclick=leave;spTimer=setTimeout(leave,ms);
 }
 purgeNotes();
 render();
-{
-  const h=new Date().getHours(), g=h<5?'Hallo':h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
-  if(S.user&&S.onboarded){splash(`${g}, ${S.user.name}`,'Schön, dass du da bist.');askPersist()}
-  else splash(g,'Schön, dass du da bist.');
-}
+splash();
+if(S.user&&S.onboarded)askPersist();
 
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
