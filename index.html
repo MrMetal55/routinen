@@ -149,6 +149,9 @@ main{padding:18px 16px 0}
 /* Fenster von unten */
 .veil{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s;touch-action:none}
 .veil.show{opacity:1;visibility:visible;transition:opacity .22s}
+/* Ein Fenster, das zugeht, nimmt keine Tipps mehr an; aufgeklappte Bereiche dürfen das Verstecken nicht aufheben */
+.veil:not(.show){pointer-events:none}
+.veil:not(.show) .fold{visibility:hidden}
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:calc(100% - 12px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;padding:22px 20px calc(20px + var(--safe-b));transform:translateY(60px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .veil.show .sheet{transform:none}
 .sheet>*+*{margin-top:16px}
@@ -675,7 +678,11 @@ function applyTheme(){
   h.style.cssText=S.ui[k]==='eigen'?S.ui.css[k]:'';
   document.querySelector('meta[name=theme-color]').content='#000000';
 }
-darkMq.addEventListener('change',()=>applyTheme());
+darkMq.addEventListener('change',()=>{
+  applyTheme();
+  if(veil.classList.contains('show')){dirty=true;if(sheet.querySelector('[data-act=mode]')&&$('ask').hidden)openLook(true)}
+  else if(S.onboarded&&S.user)render();
+});
 // Eigene Oberfläche: Jede Farbe gilt genau so, wie sie gewählt wurde, nichts wird nachträglich angepasst.
 // Nur Nebentöne (Linien, graue Texte, Felder) sind feste Mischungen aus den gewählten Farben.
 const SURF=['bg','card','bar','btn','fab'], TEXT=['ink','onbar','onbtn','onfab'];
@@ -792,7 +799,7 @@ const done=(r,k)=>amount(r,k)>=cfg(r,k).goal;
 function setAmount(r,k,v){
   v=Math.min(1e6,Math.max(0,round2(v)));
   const e=S.log[k]=S.log[k]||{};
-  if(v)e[r.id]=v;else delete e[r.id];
+  if(v)e[r.id]=v;else{delete e[r.id];if(!Object.keys(e).length)delete S.log[k]}
   (S.upd[k]=S.upd[k]||{})[r.id]=Date.now();
   save();
 }
@@ -1073,7 +1080,7 @@ function openOwn(kind){
   $('demo').style.cssText=ownCss(own.c);fit($('demo'));ownPart('bg');
 }
 function ownPart(p){
-  own.part=p;const txt=TEXT.includes(p);
+  noLens();own.part=p;const txt=TEXT.includes(p);
   $('own-seg').innerHTML=[['bg','gSurf'],['ink','gText']].map(([x,l])=>`<button data-act="part" data-v="${x}" aria-pressed="${txt===(x==='ink')}" class="${txt===(x==='ink')?'on':''}">${T(l)}</button>`).join('');
   $('own-parts').innerHTML=(txt?TEXT:SURF).map(x=>`<button data-act="part" data-v="${x}" aria-pressed="${p===x}" class="${p===x?'on':''}"><i style="background:${own.c[x]}"></i>${T({bg:'pBg',card:'pCard',bar:'pBar',btn:'pBtn',fab:'pFab',ink:'tInk',onbar:'pBar',onbtn:'pBtn',onfab:'pFab'}[x])}</button>`).join('');
   // v: Farbton, Sättigung, Helligkeit. Spektrum und Leisten zeigen immer dieselben drei Werte
@@ -1104,9 +1111,10 @@ function setUi(o){Object.assign(S.ui,o);save();applyTheme();render();openLook(tr
 
 /* ---------- Fenster ---------- */
 const veil=$('veil'), sheet=$('sheet');
-let form=null, target=null, sheetUp=null; // sheetUp: Fenster, zu dem "zurück" führt
+let form=null, target=null, sheetUp=null, opened=0; // sheetUp: Fenster, zu dem "zurück" führt
+const noLens=()=>$('lens').classList.remove('on');
 function openSheet(html,focusId){
-  sheetUp=null;sheet.style.cssText='';sheet.innerHTML=html;sheet.scrollTop=0;
+  opened=Date.now();noLens();sheetUp=null;sheet.style.cssText='';sheet.innerHTML=html;sheet.scrollTop=0;
   veil.classList.add('show');$('shell').classList.add('lock');$('shell').inert=true;
   const f=focusId&&$(focusId);
   if(f){f.focus({preventScroll:true});if(f.select)f.select()}else sheet.focus({preventScroll:true});
@@ -1114,6 +1122,7 @@ function openSheet(html,focusId){
 }
 function closeSheet(){
   if(document.activeElement)document.activeElement.blur();
+  noLens();sheet.querySelectorAll('.fold.open').forEach(f=>f.classList.remove('open'));
   veil.classList.remove('show');$('shell').classList.remove('lock');$('shell').inert=false;form=null;sheetUp=null;
   if(dirty)render();
   queueHist();
@@ -1243,11 +1252,12 @@ function spectrum(el,{s,hi,lo},get,set,end){
   drags(el,(x,y)=>put(x*360,hi-y*(hi-lo)),(x,y)=>{const [h,,l]=toHsl(get());put(h+x*8,l+y*(hi-lo)/16)},end);
   place();
 }
-const drawSpec=()=>spectrum($('spec'),{s:72,hi:88,lo:22},()=>form.color,c=>{form.color=c;form.picked=true;syncForm()});
+const drawSpec=()=>spectrum($('spec'),{s:72,hi:88,lo:22},()=>form.color,c=>{if(!form)return;form.color=c;form.picked=true;syncForm()});
 
 /* Zahl direkt eingeben, Notiz, Name */
+let tDay=null;
 function openAmount(r){
-  target=r;const g=cfg(r,day).goal;
+  target=r;tDay=day;const g=cfg(r,day).goal;
   openSheet(`<h2>${nm(r)}</h2><div class="numrow"><input class="field" id="a-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${T('count')}" value="${plain(amount(r,day))}"><span>${esc(un(r.unit))}</span></div>
    <div class="chips"><button class="chip" data-act="fill" data-v="${plain(g)}">${T('goalOf',{g:fmt(g)})}</button><button class="chip" data-act="fill" data-v="0">${T('zero')}</button></div>
    <p class="err" id="a-err" role="alert"></p>${two('data-act="save-amount"')}`,'a-in');
@@ -1255,11 +1265,12 @@ function openAmount(r){
 function saveAmount(){
   const v=num($('a-in').value);
   if(isNaN(v)){$('a-err').textContent=T('eNum',{a:12,b:fmt(2.5)});return}
-  const r=target;closeSheet();change(r,v);
+  const r=target;closeSheet();change(r,v,tDay);
 }
-function change(r,v){
-  const before=done(r,day);setAmount(r,day,v);render();
-  if(!before&&done(r,day))toast(T('reached',{n:iso(r.name)}));
+// k: der Tag, der beim Öffnen zu sehen war, auch wenn inzwischen Mitternacht vorbei ist
+function change(r,v,k=day){
+  const before=done(r,k);setAmount(r,k,v);render();
+  if(!before&&done(r,k))toast(T('reached',{n:iso(r.name)}));
 }
 function openNote(r){
   target=r;const n=noteOf(r);
@@ -1310,7 +1321,7 @@ function backStep(){
   }
   if(view==='list')return day===todayKey()?null:{html:()=>{const k=day;day=todayKey();const h=pageHtml('list');day=k;return h},run:q=>{day=todayKey();go('list',q)}};
   const p=PARENT[view];
-  return {html:()=>{if(p==='list')day=todayKey();return pageHtml(p)},run:q=>{if(p==='list')day=todayKey();go(p,q)}};
+  return {html:()=>{const k=day;if(p==='list')day=todayKey();const h=pageHtml(p);day=k;return h},run:q=>{if(p==='list')day=todayKey();go(p,q)}};
 }
 function depth(){
   const s=veil.classList.contains('show')?(sheetUp?2:1)+($('ask').hidden?0:1):0;
@@ -1325,7 +1336,7 @@ function syncHist(){
   const want=depth();
   try{
     if(want>hd)while(hd<want)history.pushState({d:++hd},'');
-    else if(want<hd){const n=hd-want;hd=want;hWait=setTimeout(()=>{hWait=0},800);history.go(-n)}
+    else if(want<hd){const n=hd-want;hd=want;hWait=setTimeout(()=>{hWait=0;queueHist()},800);history.go(-n)}
   }catch(e){}
 }
 addEventListener('popstate',e=>{
@@ -1426,8 +1437,14 @@ const ACT={
   reset:()=>confirmBox(T('resetH'),T('resetP'),T('resetB'),()=>{const ui=S.ui;S=blank();S.ui=ui;save();day=todayKey();st.rid='all';go('list')})
 };
 function pickBar(i){const d=chartData()[i];if(!d)return;st.sel=i;document.querySelectorAll('.bars button').forEach((b,j)=>b.classList.toggle('on',j===i));$('read').innerHTML=d.text}
+// Doppeltipp: Der zweite Tipp trifft sonst das Fenster, das der erste gerade geöffnet hat. Während einer Wischgeste zählen keine Tipps.
+document.addEventListener('click',e=>{
+  if(swBusy||veil.contains(e.target)&&Date.now()-opened<350){e.stopPropagation();e.preventDefault()}
+},true);
+const NEEDFORM=new Set(['fold','save-form','unit','day','preset','color','step-add','step-sub','own']);
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+  if(NEEDFORM.has(el.dataset.act)&&!form)return;
   const f=ACT[el.dataset.act];if(f)f(el.dataset.v,el);
 });
 document.addEventListener('mouseover',e=>{const b=e.target.closest('.bars button');if(b&&+b.dataset.v!==st.sel)pickBar(+b.dataset.v)});
@@ -1439,7 +1456,7 @@ document.addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='u-name'){draft().name=e.target.value;$('u-go').disabled=!e.target.value.trim();save()}
   if(!form)return;
-  if(id==='f-unit'){form.unit=unitKey(e.target.value);syncForm()}
+  if(id==='f-unit'&&form){form.unit=unitKey(e.target.value);syncForm()}
   if(id==='f-goal')syncForm();
   $('f-err').textContent='';
 });
