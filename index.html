@@ -132,8 +132,16 @@ main{padding:18px 16px 0}
 .note small{display:block;color:var(--mute);font-size:13px}
 .empty{text-align:center;color:var(--mute);padding:36px 10px}
 .sec{font-size:18px;font-weight:600;margin:26px 4px 10px}
-.week-card{gap:8px}.week-card small{color:var(--mute);font-size:13px;display:block}
-.whead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.whead h3{margin:0;font-size:16px}.whead b{font-size:14px}
+.pager{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.pager::-webkit-scrollbar{display:none}
+.week-card{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;gap:8px;align-content:start}.week-card small{color:var(--mute);font-size:13px;display:block}
+.wtitle{flex:1;text-align:center}.wtitle h3{margin:0;font-size:16px}
+.wsum{text-align:center;font-weight:650;font-size:20px}
+.wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mute);margin-bottom:4px}
+.wbars u{display:block;position:relative;height:110px;margin:2px 0 4px}
+.wbars u i,.wbars u b{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:24px;border-radius:5px 5px 0 0}
+.wbars u i{background:var(--track)}.wbars u b{background:var(--pri)}
+.wbars .today span{color:var(--ink);font-weight:700}
+.ovbody.in{animation:ovin .25s ease}@keyframes ovin{from{opacity:0;transform:translateY(10px)}}
 .wrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}.wrow>span{flex:1;overflow-wrap:anywhere}.wrow>b{text-align:end;white-space:nowrap}
 /* klar getrennter Bereich für nicht geplante Routinen */
 .other{margin:28px -16px 0;padding:20px 16px 24px;background:var(--band);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
@@ -557,7 +565,8 @@ const TX={
  ovW:['Wochen (Mo–So)','Weeks (Mon–Sun)','Haftalar (Pzt–Paz)','Semaines (lun–dim)','Semanas (lun–dom)','الأسابيع (الإثنين–الأحد)'],
  thisW:['Diese Woche','This week','Bu hafta','Cette semaine','Esta semana','هذا الأسبوع'],
  lastW:['Letzte Woche','Last week','Geçen hafta','La semaine dernière','La semana pasada','الأسبوع الماضي'],
- older:['Ältere Wochen zeigen','Show older weeks','Eski haftaları göster','Voir les semaines précédentes','Ver semanas anteriores','عرض أسابيع أقدم'],
+ prevW:['Vorherige Woche','Previous week','Önceki hafta','Semaine précédente','Semana anterior','الأسبوع السابق'],
+ nextW:['Nächste Woche','Next week','Sonraki hafta','Semaine suivante','Semana siguiente','الأسبوع التالي'],
  goalDay:['Ziel pro Tag','Daily goal','Günlük hedef','Objectif par jour','Meta diaria','الهدف اليومي'],
  unit:['Einheit','Unit','Birim','Unité','Unidad','الوحدة'],
  ownU:['Eigene Einheit','Your own unit','Kendi birimin','Ta propre unité','Tu propia unidad','وحدة خاصة'],
@@ -731,7 +740,7 @@ setLang(detect());
 let S=load();
 setLang(S.ui.lang);applyTheme();
 let view='list', day=todayKey(), dirty=false;
-const st={range:30,rid:'all',month:todayKey().slice(0,7),sel:null,cal:null,ov:'7',weeks:4};
+const st={range:30,rid:'all',month:todayKey().slice(0,7),sel:null,cal:null,ov:'7',week:null};
 function blank(){return {routines:[],log:{},upd:{},notes:{},recent:[],user:null,onboarded:false,ui:{mode:'auto',light:'klar',dark:'schwarz',lang:detect()}}}
 // Bringt alte Stände und eingefügte Sicherungen auf das aktuelle Format
 function normalize(s){
@@ -873,7 +882,7 @@ function render(){
   $('root').innerHTML=setup?setupView():pageHtml(view);
   const head=$('root').querySelector('header');$('top').replaceChildren(...(head?[head]:[]));
   $('tabs').innerHTML=setup?'':tabbar();document.documentElement.classList.toggle('setup',setup);
-  fit($('root'));$('scroll').scrollTop=y;queueHist();
+  fit($('root'));placeWeek($('root'));$('scroll').scrollTop=y;queueHist();
 }
 // Menge und Knöpfe bleiben immer in einer Zeile
 function fit(root){
@@ -886,7 +895,7 @@ function fit(root){
     for(let z=10;z>7&&tooBig();z--)a.style.fontSize=z+'px';
   }
 }
-addEventListener('resize',()=>fit($('root')));
+addEventListener('resize',()=>{fit($('root'));placeWeek($('root'))});
 function go(v,quiet){
   view=v;render();$('scroll').scrollTop=0;
   const r=$('root');r.classList.remove('enter','reveal');if(quiet)return;void r.offsetWidth;r.classList.add('enter');
@@ -964,22 +973,41 @@ function rate(keys,rs){let tot=0,hit=0;for(const r of rs){const s=start(r);for(c
 const lastDays=n=>{const t=todayKey();return [...Array(n)].map((_,i)=>shift(t,i-n+1))};
 const sumOf=(r,keys)=>round2(keys.reduce((s,k)=>s+amount(r,k),0));
 const monday=k=>shift(k,-wd(k));
-// Kalenderwochen von Montag bis Sonntag, die neueste zuerst
+// Kalenderwochen von Montag bis Sonntag: eine Woche je Seite, zum Wischen wie bei der Bildschirmzeit
 function weeksView(){
   if(!S.routines.length)return `<div class="empty">${T('noData')}</div>`;
-  const t=todayKey(), first=monday(S.routines.map(start).sort()[0]), list=[];
-  let m=monday(t);
-  for(;list.length<st.weeks&&m>=first;m=shift(m,-7))list.push(m);
-  return `<div class="list">${list.map((mon,i)=>{
+  const t=todayKey(), now=monday(t), first=monday(S.routines.map(start).sort()[0]), list=[now];
+  for(let m=shift(now,-7);m>=first&&list.length<104;m=shift(m,-7))list.unshift(m);
+  if(!list.includes(st.week))st.week=now;
+  const last=list.length-1;
+  return `<div class="pager">${list.map((mon,i)=>{
     const all=[...Array(7)].map((_,j)=>shift(mon,j)), keys=all.filter(k=>k<=t), q=points(keys,S.routines);
-    const range=T('toR',{a:longDate(all[0]),b:longDate(all[6])});
+    const range=T('toR',{a:longDate(all[0]),b:longDate(all[6])}), ago=last-i;
+    const days=all.map(k=>k<=t?points([k],S.routines):{got:0,plan:0}), max=Math.max(1,...days.map(d=>Math.max(d.got,d.plan)));
     const rows=S.routines.map(r=>{
       const sum=sumOf(r,keys), c=rate(keys,[r]);
       return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${c.tot?T('doneOf',{a:c.hit,b:c.tot}):T('notPl')}</small></span><b>${qty(sum,r.unit)}</b></div>`:'';
     }).join('');
-    return `<div class="card week-card"><div class="whead"><h3>${i===0?T('thisW'):i===1?T('lastW'):cap(range)}</h3><b>${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</b></div>${i<2?`<small>${cap(range)}</small>`:''}${rows||`<small>${T('noPlan')}</small>`}</div>`;
-  }).join('')}</div>${m>=first?`<button class="big alt" style="margin-top:12px" data-act="older">${T('older')}</button>`:''}`;
+    const arrow=(d,l,off)=>`<button class="btn" data-act="week" data-v="${d}" aria-label="${T(l)}" ${off?'disabled':''}>${ic(d<0?'left':'right')}</button>`;
+    return `<section class="card week-card" data-week="${mon}">
+     <div class="hrow">${arrow(-1,'prevW',!i)}<div class="wtitle"><h3>${ago===0?T('thisW'):ago===1?T('lastW'):cap(range)}</h3>${ago<2?`<small>${cap(range)}</small>`:''}</div>${arrow(1,'nextW',!ago)}</div>
+     <div class="wsum">${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</div>
+     <div class="wbars">${days.map((d,j)=>`<div role="img" aria-label="${WDL[j]}: ${T('ptsOf',{a:fmt(d.got),b:fmt(d.plan)})}" class="${all[j]===t?'today':''}"><small>${d.got?fmt(d.got):'&nbsp;'}</small><u><i style="height:${d.plan/max*100}%"></i><b style="height:${d.got/max*100}%"></b></u><span>${WD[j]}</span></div>`).join('')}</div>
+     ${rows||`<small>${T('noPlan')}</small>`}</section>`;
+  }).join('')}</div>`;
 }
+// Stellt nach dem Neuzeichnen wieder die angezeigte Woche ein
+function placeWeek(root){
+  const p=root.querySelector('.pager');if(!p)return;
+  const el=p.querySelector(`[data-week="${st.week}"]`);
+  if(el)p.scrollLeft+=el.getBoundingClientRect().left-p.getBoundingClientRect().left;
+}
+document.addEventListener('scroll',e=>{
+  const p=e.target;if(!p.classList||!p.classList.contains('pager')||!$('root').contains(p))return;
+  const x=p.getBoundingClientRect().left;
+  const near=[...p.children].reduce((a,b)=>Math.abs(b.getBoundingClientRect().left-x)<Math.abs(a.getBoundingClientRect().left-x)?b:a);
+  st.week=near.dataset.week;
+},true);
 function statsView(){
   const keys=lastDays(7), q=rate(lastDays(30),S.routines);
   const active=Object.keys(S.log).filter(k=>S.routines.some(r=>amount(r,k))).length;
@@ -988,9 +1016,9 @@ function statsView(){
    <h2 class="sec">${T('pts')}</h2>
    <div class="kpi">${[['ptsToday',[todayKey()]],['ptsWeek',lastDays(wd(todayKey())+1)],['ptsAll',Object.keys(S.log)]].map(([l,k])=>`<div><b>${fmt(points(k,S.routines).got)}</b><span>${T(l)}</span></div>`).join('')}</div>
    <div class="seg c2" style="margin:22px 0 12px">${[['7','ov7'],['w','ovW']].map(([v,l])=>`<button data-act="ov" data-v="${v}" aria-pressed="${st.ov===v}" class="${st.ov===v?'on':''}">${T(l)}</button>`).join('')}</div>
-   ${st.ov==='w'?weeksView():`<div class="list">${S.routines.map(r=>{const sum=sumOf(r,keys),s=streak(r);
+   <div class="ovbody">${st.ov==='w'?weeksView():`<div class="list">${S.routines.map(r=>{const sum=sumOf(r,keys),s=streak(r);
      return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${T('in7',{x:qty(sum,r.unit)})}</small></div>${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
-     <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/cfg(r,k).goal);return `<div><u class="${a||due(r,k)?'':'no'}" role="img" aria-label="${WDL[wd(k)]}: ${qty(a,r.unit)}">${a?`<i style="background:${r.color};opacity:${.3+p*.7}"></i>`:''}</u>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||`<div class="empty">${T('noData')}</div>`}</div>`}
+     <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/cfg(r,k).goal);return `<div><u class="${a||due(r,k)?'':'no'}" role="img" aria-label="${WDL[wd(k)]}: ${qty(a,r.unit)}">${a?`<i style="background:${r.color};opacity:${.3+p*.7}"></i>`:''}</u>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||`<div class="empty">${T('noData')}</div>`}</div>`}</div>
   </main>`;
 }
 
@@ -1404,7 +1432,7 @@ document.addEventListener('touchstart',e=>{
   if(sw&&sw.on)swEnd(false);
   sw=null;if(!isIOS()||swBusy||e.touches.length!==1||!$('splash').hidden&&!$('splash').classList.contains('out'))return;
   const p=e.touches[0], side=p.clientX<=32?1:p.clientX>=innerWidth-32?-1:0;
-  if(!side||e.target.closest('.spec'))return;
+  if(!side||e.target.closest('.spec,.pager'))return;
   const b=backStep();if(b&&!b.ask)sw={x:p.clientX,y:p.clientY,side,b,on:false,d:0,t:Date.now()};
 },{passive:true});
 function swMove(e){
@@ -1415,7 +1443,7 @@ function swMove(e){
     if(dx<8)return;
     sw.on=true;
     if(document.activeElement&&sw.b.sheet)document.activeElement.blur();
-    if(!sw.b.sheet){$('root').classList.remove('enter','reveal');under.innerHTML=sw.b.html();under.hidden=false;fit(under);page.classList.add('drag')}
+    if(!sw.b.sheet){$('root').classList.remove('enter','reveal');under.innerHTML=sw.b.html();under.hidden=false;fit(under);placeWeek(under);page.classList.add('drag')}
     sw.el=sw.b.sheet?sheet:page;sw.el.style.transition='none';
   }
   if(e.cancelable)e.preventDefault();
@@ -1442,8 +1470,9 @@ document.addEventListener('touchcancel',()=>swEnd(false));
 
 /* ---------- Bedienung ---------- */
 const ACT={
-  tab:v=>{if(v==='list')day=todayKey();if(v==='detail'){st.sel=st.cal=null;st.month=todayKey().slice(0,7)}go(v)},
-  ov:v=>{st.ov=v;render()}, older:()=>{st.weeks+=4;render()},
+  tab:v=>{if(v==='list')day=todayKey();if(v==='stats')st.week=null;if(v==='detail'){st.sel=st.cal=null;st.month=todayKey().slice(0,7)}go(v)},
+  ov:v=>{st.ov=v;st.week=null;render();const b=$('root').querySelector('.ovbody');if(b)b.classList.add('in')},
+  week:(v,el)=>{const c=el.closest('[data-week]'),n=+v<0?c.previousElementSibling:c.nextElementSibling;if(n)c.parentNode.scrollBy({left:n.getBoundingClientRect().left-c.getBoundingClientRect().left,behavior:'smooth'})},
   prev:()=>{day=shift(day,-1);render()},
   next:()=>{if(day<todayKey()){day=shift(day,1);render()}},
   today:()=>{day=todayKey();render()},
@@ -1533,6 +1562,7 @@ document.addEventListener('touchmove',e=>{
   if(e.touches.length>1)return e.preventDefault();
   // Auf den Leisten und bei kurzem Inhalt gibt es nichts zu scrollen, also auch nichts zu verschieben
   const sc=$('scroll');
+  if(!veil.classList.contains('show')&&e.target.closest('.pager'))return;
   if(!veil.classList.contains('show')&&(!sc.contains(e.target)||sc.scrollHeight<=sc.clientHeight))return e.preventDefault();
   if(veil.classList.contains('show')&&!e.target.closest('textarea')&&(!sheet.contains(e.target)||sheet.scrollHeight<=sheet.clientHeight))e.preventDefault();
 },{passive:false});
