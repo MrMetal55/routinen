@@ -137,6 +137,10 @@ main{padding:18px 16px 0}
 .wtitle{flex:1;text-align:center}.wtitle h3{margin:0;font-size:16px}
 .wsum{text-align:center;font-weight:650;font-size:20px}
 .wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mute);margin-bottom:4px}
+.whead{display:flex;justify-content:space-between;align-items:center;gap:10px}.whead h3{margin:0;font-size:15px;flex:1}.whead .btn{font-size:13px;min-height:36px;padding:0 10px;flex:none}
+.wbars>button{display:block;padding:0;color:inherit;font-size:inherit;text-align:center}
+.wbars>button:disabled{cursor:default}.wbars>button{transition:opacity .2s}.wbars.picked>button:not(.on){opacity:.35}
+.wbars>button.on span{color:var(--ink);font-weight:700}.whint{text-align:center}.wrow>.ic{width:18px;height:18px;flex:none}
 .wbars u{display:block;position:relative;height:160px;margin:2px 0 4px;text-decoration:none}
 .wbars u i,.wbars u em{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:32px;border-radius:5px 5px 0 0;overflow:hidden}
 .wbars u i{background:var(--track)}
@@ -572,6 +576,8 @@ const TX={
  ovW:['Wochen (Mo–So)','Weeks (Mon–Sun)','Haftalar (Pzt–Paz)','Semaines (lun–dim)','Semanas (lun–dom)','الأسابيع (الإثنين–الأحد)'],
  thisW:['Diese Woche','This week','Bu hafta','Cette semaine','Esta semana','هذا الأسبوع'],
  lastW:['Letzte Woche','Last week','Geçen hafta','La semaine dernière','La semana pasada','الأسبوع الماضي'],
+ wAll:['Ganze Woche','Whole week','Tüm hafta','Toute la semaine','Semana completa','الأسبوع كامل'],
+ tapDay:['Tippe auf einen Tag für Details.','Tap a day for details.','Ayrıntı için bir güne dokun.','Touchez un jour pour voir le détail.','Toca un día para ver el detalle.','اضغط على يوم لعرض التفاصيل.'],
  prevW:['Vorherige Woche','Previous week','Önceki hafta','Semaine précédente','Semana anterior','الأسبوع السابق'],
  nextW:['Nächste Woche','Next week','Sonraki hafta','Semaine suivante','Semana siguiente','الأسبوع التالي'],
  goalDay:['Ziel pro Tag','Daily goal','Günlük hedef','Objectif par jour','Meta diaria','الهدف اليومي'],
@@ -747,7 +753,7 @@ setLang(detect());
 let S=load();
 setLang(S.ui.lang);applyTheme();
 let view='list', day=todayKey(), dirty=false;
-const st={range:30,rid:'all',month:todayKey().slice(0,7),sel:null,cal:null,ov:'7',week:null};
+const st={range:30,rid:'all',month:todayKey().slice(0,7),sel:null,cal:null,ov:'7',week:null,wday:null};
 function blank(){return {routines:[],log:{},upd:{},notes:{},recent:[],user:null,onboarded:false,ui:{mode:'auto',light:'klar',dark:'schwarz',lang:detect()}}}
 // Bringt alte Stände und eingefügte Sicherungen auf das aktuelle Format
 function normalize(s){
@@ -992,20 +998,26 @@ function weeksView(){
     const all=[...Array(7)].map((_,j)=>shift(mon,j)), keys=all.filter(k=>k<=t), q=points(keys,S.routines);
     const range=T('toR',{a:longDate(all[0]),b:longDate(all[6])}), ago=last-i;
     const days=all.map(k=>k<=t?points([k],S.routines):{got:0,plan:0}), max=Math.max(1,...days.map(d=>Math.max(d.got,d.plan)));
-    const rows=S.routines.map(r=>{
+    // Angetippter Tag: die Liste darunter zeigt dann nur diesen Tag
+    const sel=all.includes(st.wday)&&st.wday<=t?st.wday:null, dq=sel&&days[all.indexOf(sel)];
+    const rows=sel?S.routines.map(r=>{
+      const a=amount(r,sel), ok=done(r,sel);
+      return a||sel>=start(r)&&due(r,sel)?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(a,r.unit)}${sep()}${T('goalOf',{g:qty(cfg(r,sel).goal,r.unit)})}</small></span>${ok?ic('check'):''}<b>${T('ptsN',{n:fmt(ok?ptsOf(r,sel):0)})}</b></div>`:'';
+    }).join(''):S.routines.map(r=>{
       const sum=sumOf(r,keys), c=rate(keys,[r]), got=points(keys,[r]).got;
       return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(sum,r.unit)}${sep()}${c.tot?T('doneOf',{a:c.hit,b:c.tot}):T('notPl')}</small></span><b>${T('ptsN',{n:fmt(got)})}</b></div>`:'';
     }).join('');
     const arrow=(d,l,off)=>`<button class="btn" data-act="week" data-v="${d}" aria-label="${T(l)}" ${off?'disabled':''}>${ic(d<0?'left':'right')}</button>`;
     return `<section class="card week-card" data-week="${mon}">
      <div class="hrow">${arrow(-1,'prevW',!i)}<div class="wtitle"><h3>${ago===0?T('thisW'):ago===1?T('lastW'):cap(range)}</h3>${ago<2?`<small>${cap(range)}</small>`:''}</div>${arrow(1,'nextW',!ago)}</div>
-     <div class="wsum">${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</div>
-     <div class="wbars">${days.map((d,j)=>{
+     <div class="wsum">${T('ptsOf',{a:fmt((dq||q).got),b:fmt((dq||q).plan)})}</div>
+     <div class="wbars ${sel?'picked':''}">${days.map((d,j)=>{
        // Ein Balken je Tag, unterteilt nach Routinen; die erste liegt unten
        const parts=d.got?S.routines.map(r=>({r,n:points([all[j]],[r]).got})).filter(x=>x.n):[];
        const label=`${WDL[j]}: ${T('ptsOf',{a:fmt(d.got),b:fmt(d.plan)})}${parts.map(x=>sep()+x.r.name+' '+fmt(x.n)).join('')}`;
-       return `<div role="img" aria-label="${esc(label)}" class="${all[j]===t?'today':''}"><small>${d.got?fmt(d.got):'&nbsp;'}</small><u><i style="height:${d.plan/max*100}%"></i><em style="height:${d.got/max*100}%">${parts.map(x=>`<b style="flex:${x.n};background:${x.r.color};color:${inkOn(x.r.color)}">${x.n/max*BARH>=16?fmt(x.n):''}</b>`).join('')}</em></u><span>${WD[j]}</span></div>`;
+       return `<button data-act="wday" data-v="${all[j]}" aria-label="${esc(label)}" aria-pressed="${all[j]===sel}" class="${all[j]===t?'today':''} ${all[j]===sel?'on':''}" ${all[j]>t?'disabled':''}><small>${d.got?fmt(d.got):'&nbsp;'}</small><u><i style="height:${d.plan/max*100}%"></i><em style="height:${d.got/max*100}%">${parts.map(x=>`<b style="flex:${x.n};background:${x.r.color};color:${inkOn(x.r.color)}">${x.n/max*BARH>=16?fmt(x.n):''}</b>`).join('')}</em></u><span>${WD[j]}</span></button>`;
      }).join('')}</div>
+     ${sel?`<div class="whead"><h3>${cap(WDL[wd(sel)])}${sep()}${longDate(sel)}</h3><button class="btn" data-act="wday" data-v="${sel}">${T('wAll')}</button></div>`:`<small class="whint">${T('tapDay')}</small>`}
      ${rows||`<small>${T('noPlan')}</small>`}</section>`;
   }).join('')}</div>`;
 }
@@ -1503,8 +1515,9 @@ document.addEventListener('touchcancel',()=>swEnd(false));
 
 /* ---------- Bedienung ---------- */
 const ACT={
-  tab:v=>{if(v==='list')day=todayKey();if(v==='stats')st.week=null;if(v==='detail'){st.sel=st.cal=null;st.month=todayKey().slice(0,7)}go(v)},
-  ov:v=>{st.ov=v;st.week=null;render();const b=$('root').querySelector('.ovbody');if(b)b.classList.add('in')},
+  tab:v=>{if(v==='list')day=todayKey();if(v==='stats')st.week=st.wday=null;if(v==='detail'){st.sel=st.cal=null;st.month=todayKey().slice(0,7)}go(v)},
+  ov:v=>{st.ov=v;st.week=st.wday=null;render();const b=$('root').querySelector('.ovbody');if(b)b.classList.add('in')},
+  wday:v=>{st.wday=st.wday===v?null:v;render()},
   week:(v,el)=>{const c=el.closest('[data-week]'),n=+v<0?c.previousElementSibling:c.nextElementSibling;if(n)c.parentNode.scrollBy({left:n.getBoundingClientRect().left-c.getBoundingClientRect().left,behavior:'smooth'})},
   prev:()=>{day=shift(day,-1);render()},
   next:()=>{if(day<todayKey()){day=shift(day,1);render()}},
