@@ -1215,7 +1215,7 @@ function openSheet(html,focusId){
   opened=Date.now();noLens();sheetUp=null;sheet.style.cssText='';sheet.innerHTML=html;sheet.scrollTop=0;
   veil.classList.add('show');$('shell').classList.add('lock');$('shell').inert=true;
   const f=focusId&&$(focusId);
-  if(f){f.focus({preventScroll:true});if(f.select)f.select()}else sheet.focus({preventScroll:true});
+  if(f){f.focus({preventScroll:true});caretEnd({target:f})}else sheet.focus({preventScroll:true});
   queueHist();
 }
 function closeSheet(){
@@ -1365,12 +1365,12 @@ const drawSpec=()=>spectrum($('spec'),{s:72,hi:88,lo:22},()=>form.color,c=>{if(!
 let tDay=null;
 function openAmount(r){
   target=r;tDay=day;const g=cfg(r,day).goal;
-  openSheet(`<h2>${nm(r)}</h2><div class="numrow"><input class="field" id="a-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${T('count')}" value="${plain(amount(r,day))}"><span>${esc(un(r.unit))}</span></div>
+  openSheet(`<h2>${nm(r)}</h2><div class="numrow"><input class="field" id="a-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${T('count')}" placeholder="0" value="${plain(amount(r,day)||'')}"><span>${esc(un(r.unit))}</span></div>
    <div class="chips"><button class="chip" data-act="fill" data-v="${plain(g)}">${T('goalOf',{g:fmt(g)})}</button><button class="chip" data-act="fill" data-v="0">${T('zero')}</button></div>
    <p class="err" id="a-err" role="alert"></p>${two('data-act="save-amount"')}`,'a-in');
 }
 function saveAmount(){
-  const v=num($('a-in').value);
+  const v=num($('a-in').value.trim()||'0');
   if(isNaN(v)){$('a-err').textContent=T('eNum',{a:12,b:fmt(2.5)});return}
   const r=target;closeSheet();change(r,v,tDay);
 }
@@ -1614,6 +1614,13 @@ document.addEventListener('touchmove',e=>{
   if(veil.classList.contains('show')&&!e.target.closest('textarea')&&(!sheet.contains(e.target)||sheet.scrollHeight<=sheet.clientHeight))e.preventDefault();
 },{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
+// Der Zeiger steht in Eingabefeldern immer hinter dem Inhalt, damit man sofort löschen kann
+function caretEnd(e){
+  const t=e.target;if(!t.matches||!t.matches('input:not([type])'))return;
+  const end=()=>{if(document.activeElement===t)t.setSelectionRange(t.value.length,t.value.length)};
+  end();setTimeout(end,0); // iOS setzt den Zeiger erst nach dem Fokus
+}
+for(const n of ['focusin','click'])document.addEventListener(n,caretEnd);
 // Fenster über der Bildschirmtastatur halten
 if(window.visualViewport){
   const vv=window.visualViewport, fit=()=>{const kb=window.innerHeight-vv.height>120;veil.style.height=kb?vv.height+'px':'';veil.style.top=kb?vv.offsetTop+'px':''};
