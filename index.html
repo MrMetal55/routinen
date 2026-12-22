@@ -145,7 +145,7 @@ main{padding:18px 16px 0}
 .wbars u i,.wbars u em{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:32px;border-radius:5px 5px 0 0;overflow:hidden}
 .wbars u i{background:var(--track)}
 .wbars u em{display:flex;flex-direction:column-reverse;gap:2px;font-style:normal}
-.wbars u b{display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;font-size:12px;font-weight:650}
+.wbars u b{min-height:0}
 .wbars .today span{color:var(--ink);font-weight:700}
 .ovbody.in{animation:ovin .25s ease}@keyframes ovin{from{opacity:0;transform:translateY(10px)}}
 .wrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}.wrow>span{flex:1;overflow-wrap:anywhere}.wrow>b{text-align:end;white-space:nowrap}
@@ -988,7 +988,6 @@ const lastDays=n=>{const t=todayKey();return [...Array(n)].map((_,i)=>shift(t,i-
 const sumOf=(r,keys)=>round2(keys.reduce((s,k)=>s+amount(r,k),0));
 const monday=k=>shift(k,-wd(k));
 // Kalenderwochen von Montag bis Sonntag: eine Woche je Seite, zum Wischen wie bei der Bildschirmzeit
-const BARH=160; // Höhe der Wochenbalken in px
 function weeksView(){
   if(!S.routines.length)return `<div class="empty">${T('noData')}</div>`;
   const t=todayKey(), now=monday(t), first=monday(S.routines.map(start).sort()[0]), list=[now];
@@ -1016,7 +1015,7 @@ function weeksView(){
        // Ein Balken je Tag, unterteilt nach Routinen; die erste liegt unten
        const parts=d.got?S.routines.map(r=>({r,n:points([all[j]],[r]).got})).filter(x=>x.n):[];
        const label=`${WDL[j]}: ${T('ptsOf',{a:fmt(d.got),b:fmt(d.plan)})}${parts.map(x=>sep()+x.r.name+' '+fmt(x.n)).join('')}`;
-       return `<button data-act="wday" data-v="${all[j]}" aria-label="${esc(label)}" aria-pressed="${all[j]===sel}" class="${all[j]===t?'today':''} ${all[j]===sel?'on':''}" ${all[j]>t?'disabled':''}><small>${d.got?fmt(d.got):'&nbsp;'}</small><u><i style="height:${d.plan/max*100}%"></i><em style="height:${d.got/max*100}%">${parts.map(x=>`<b style="flex:${x.n};background:${x.r.color};color:${inkOn(x.r.color)}">${x.n/max*BARH>=16?fmt(x.n):''}</b>`).join('')}</em></u><span>${WD[j]}</span></button>`;
+       return `<button data-act="wday" data-v="${all[j]}" aria-label="${esc(label)}" aria-pressed="${all[j]===sel}" class="${all[j]===t?'today':''} ${all[j]===sel?'on':''}" ${all[j]>t?'disabled':''}><small>${d.got?fmt(d.got):'&nbsp;'}</small><u><i style="height:${d.plan/max*100}%"></i><em style="height:${d.got/max*100}%">${parts.map(x=>`<b style="flex:${x.n};background:${x.r.color}"></b>`).join('')}</em></u><span>${WD[j]}</span></button>`;
      }).join('')}</div>
      ${sel?`<div class="whead"><h3>${cap(WDL[wd(sel)])}${sep()}${longDate(sel)}</h3><button class="btn" data-act="wday" data-v="${sel}">${T('wAll')}</button></div>`:`<small class="whint">${T('tapDay')}</small>`}
      ${rows||`<small>${T('noPlan')}</small>`}</section>`;
