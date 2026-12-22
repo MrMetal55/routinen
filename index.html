@@ -1002,10 +1002,10 @@ function weeksView(){
     const sel=all.includes(st.wday)&&st.wday<=t?st.wday:null, dq=sel&&days[all.indexOf(sel)];
     const rows=sel?S.routines.map(r=>{
       const a=amount(r,sel), ok=done(r,sel);
-      return a||sel>=start(r)&&due(r,sel)?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(a,r.unit)}${sep()}${T('goalOf',{g:qty(cfg(r,sel).goal,r.unit)})}</small></span>${ok?ic('check'):''}<b>${T('ptsN',{n:fmt(points([sel],[r]).got)})}</b></div>`:'';
+      return a||sel>=start(r)&&due(r,sel)?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${fmt(a)}</small></span>${ok?ic('check'):''}<b>${T('ptsN',{n:fmt(points([sel],[r]).got)})}</b></div>`:'';
     }).join(''):S.routines.map(r=>{
       const sum=sumOf(r,keys), c=rate(keys,[r]), got=points(keys,[r]).got;
-      return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(sum,r.unit)}${sep()}${c.tot?T('doneOf',{a:c.hit,b:c.tot}):T('notPl')}</small></span><b>${T('ptsN',{n:fmt(got)})}</b></div>`:'';
+      return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${fmt(sum)}</small></span><b>${T('ptsN',{n:fmt(got)})}</b></div>`:'';
     }).join('');
     const arrow=(d,l,off)=>`<button class="btn" data-act="week" data-v="${d}" aria-label="${T(l)}" ${off?'disabled':''}>${ic(d<0?'left':'right')}</button>`;
     return `<section class="card week-card" data-week="${mon}">
