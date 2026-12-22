@@ -137,9 +137,11 @@ main{padding:18px 16px 0}
 .wtitle{flex:1;text-align:center}.wtitle h3{margin:0;font-size:16px}
 .wsum{text-align:center;font-weight:650;font-size:20px}
 .wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mute);margin-bottom:4px}
-.wbars u{display:block;position:relative;height:110px;margin:2px 0 4px}
-.wbars u i,.wbars u b{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:24px;border-radius:5px 5px 0 0}
-.wbars u i{background:var(--track)}.wbars u b{background:var(--pri)}
+.wbars u{display:block;position:relative;height:160px;margin:2px 0 4px;text-decoration:none}
+.wbars u i,.wbars u em{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:32px;border-radius:5px 5px 0 0;overflow:hidden}
+.wbars u i{background:var(--track)}
+.wbars u em{display:flex;flex-direction:column-reverse;gap:2px;font-style:normal}
+.wbars u b{display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;font-size:12px;font-weight:650}
 .wbars .today span{color:var(--ink);font-weight:700}
 .ovbody.in{animation:ovin .25s ease}@keyframes ovin{from{opacity:0;transform:translateY(10px)}}
 .wrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}.wrow>span{flex:1;overflow-wrap:anywhere}.wrow>b{text-align:end;white-space:nowrap}
@@ -177,6 +179,7 @@ textarea{display:block;width:100%;min-height:110px;border-radius:14px;border:1px
 .big.alt{background:var(--track);color:var(--ink)}
 .big.red{background:#b3261e;color:#fff}
 .big:disabled{opacity:.4}
+.pick{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}.pick input{position:absolute;inset:0;width:100%;opacity:0}
 .danger{color:var(--danger);font-weight:600;min-height:44px;width:100%}
 .hint{font-size:14px;color:var(--mute);line-height:1.45}
 .err{font-size:15px;color:var(--danger);font-weight:500}
@@ -440,19 +443,23 @@ const TX={
  left:['Noch offen: {n}','Still open: {n}','Kalan: {n}','Reste à faire : {n}','Pendiente: {n}','المتبقي: {n}'],
  nothing:['Nichts geplant','Nothing planned','Plan yok','Rien de prévu','Nada previsto','لا شيء مخطط'],
  bkTime:['Zeit für eine Sicherung','Time for a backup','Yedekleme zamanı','C’est le moment de sauvegarder','Hora de hacer una copia','حان وقت النسخ الاحتياطي'],
- bkHow:['Kopiere den Text in eine Notiz, die mit iCloud oder Google synchronisiert wird.','Copy the text into a note that syncs with iCloud or Google.','Metni iCloud veya Google ile eşitlenen bir nota kopyala.','Copie le texte dans une note synchronisée avec iCloud ou Google.','Copia el texto en una nota sincronizada con iCloud o Google.','انسخ النص إلى ملاحظة متزامنة مع iCloud أو Google.'],
+ bkHow:['Speichere die Sicherung als Datei in iCloud Drive oder Google Drive.','Save the backup as a file in iCloud Drive or Google Drive.','Yedeği dosya olarak iCloud Drive veya Google Drive’a kaydet.','Enregistre la sauvegarde comme fichier dans iCloud Drive ou Google Drive.','Guarda la copia como archivo en iCloud Drive o Google Drive.','احفظ النسخة كملف في iCloud Drive أو Google Drive.'],
  bkNow:['Jetzt sichern','Back up now','Şimdi yedekle','Sauvegarder','Hacer copia','انسخ الآن'],
  bkLast:['Letzte Sicherung: {d}','Last backup: {d}','Son yedek: {d}','Dernière sauvegarde : {d}','Última copia: {d}','آخر نسخة احتياطية: {d}'],
  bkNone:['Noch keine Sicherung gemacht.','No backup made yet.','Henüz yedek alınmadı.','Aucune sauvegarde pour l’instant.','Aún no hay ninguna copia.','لا توجد نسخة احتياطية بعد.'],
  bkH:['Datensicherung','Backup','Yedekleme','Sauvegarde','Copia de seguridad','النسخ الاحتياطي'],
  bkP:['Deine Daten liegen nur auf diesem Gerät. Mit der Sicherung holst du sie zurück oder überträgst sie auf ein anderes Handy.','Your data is stored on this device only. A backup lets you restore it or move it to another phone.','Verilerin yalnızca bu cihazda. Yedekle geri yükleyebilir veya başka bir telefona taşıyabilirsin.','Tes données sont uniquement sur cet appareil. La sauvegarde permet de les restaurer ou de les transférer sur un autre téléphone.','Tus datos están solo en este dispositivo. Con la copia puedes recuperarlos o pasarlos a otro teléfono.','بياناتك محفوظة على هذا الجهاز فقط. بالنسخة الاحتياطية يمكنك استعادتها أو نقلها إلى هاتف آخر.'],
- bkCopy:['Sicherung kopieren','Copy backup','Yedeği kopyala','Copier la sauvegarde','Copiar la copia','نسخ النسخة الاحتياطية'],
- bkPaste:['Sicherung einfügen','Paste backup','Yedeği yapıştır','Coller la sauvegarde','Pegar una copia','لصق نسخة احتياطية'],
+ bkCopy:['Daten sichern','Back up data','Verileri yedekle','Sauvegarder les données','Guardar datos','انسخ البيانات'],
+ bkPaste:['Sicherung laden','Load backup','Yedeği yükle','Charger une sauvegarde','Cargar una copia','تحميل نسخة احتياطية'],
+ bkFile:['Als Datei sichern','Save as file','Dosya olarak kaydet','Enregistrer comme fichier','Guardar como archivo','حفظ كملف'],
+ bkPick:['Datei auswählen','Choose file','Dosya seç','Choisir un fichier','Elegir archivo','اختيار ملف'],
+ bkOr:['Oder als Text kopieren','Or copy as text','Veya metin olarak kopyala','Ou copier comme texte','O copiar como texto','أو انسخه كنص'],
+ bkSaved:['Gesichert','Backed up','Yedeklendi','Sauvegardé','Copia guardada','تم الحفظ'],
  bkText:['Sicherungstext','Backup text','Yedek metni','Texte de sauvegarde','Texto de la copia','نص النسخة الاحتياطية'],
  copy:['Kopieren','Copy','Kopyala','Copier','Copiar','نسخ'],
  copied:['Kopiert, jetzt in eine Notiz einfügen','Copied, now paste it into a note','Kopyalandı, şimdi bir nota yapıştır','Copié, colle-le maintenant dans une note','Copiado, ahora pégalo en una nota','تم النسخ، الصقه الآن في ملاحظة'],
  copyHand:['Bitte von Hand kopieren','Please copy it by hand','Lütfen elle kopyala','Copie-le à la main','Cópialo a mano','يرجى النسخ يدويًا'],
- impP:['Füge den kopierten Sicherungstext ein.','Paste the backup text you copied.','Kopyaladığın yedek metnini yapıştır.','Colle le texte de sauvegarde copié.','Pega el texto de la copia.','الصق نص النسخة الاحتياطية.'],
+ impP:['Wähle deine Sicherungsdatei aus oder füge den Text ein.','Choose your backup file or paste the text.','Yedek dosyanı seç veya metni yapıştır.','Choisis ton fichier de sauvegarde ou colle le texte.','Elige tu archivo de copia o pega el texto.','اختر ملف النسخة الاحتياطية أو الصق النص.'],
  impRep:['Deine aktuellen Daten werden ersetzt.','Your current data will be replaced.','Mevcut verilerin değiştirilecek.','Tes données actuelles seront remplacées.','Tus datos actuales se reemplazarán.','سيتم استبدال بياناتك الحالية.'],
  restore:['Wiederherstellen','Restore','Geri yükle','Restaurer','Restaurar','استعادة'],
  restored:['Wiederhergestellt','Restored','Geri yüklendi','Restauré','Restaurado','تمت الاستعادة'],
@@ -603,7 +610,7 @@ const TX={
  reached:['Ziel erreicht: {n}','Goal reached: {n}','Hedefe ulaşıldı: {n}','Objectif atteint : {n}','Meta cumplida: {n}','تم بلوغ الهدف: {n}'],
  wNoStore:['Dieser Browser erlaubt kein Speichern. Deine Einträge gehen beim Schließen verloren.','This browser does not allow saving. Your entries will be lost when you close the app.','Bu tarayıcı kaydetmeye izin vermiyor. Kapatınca kayıtların kaybolur.','Ce navigateur n’autorise pas l’enregistrement. Tes saisies seront perdues à la fermeture.','Este navegador no permite guardar. Tus registros se perderán al cerrar.','هذا المتصفح لا يسمح بالحفظ. ستفقد سجلاتك عند الإغلاق.'],
  wBroken:['Deine gespeicherten Daten konnten nicht gelesen werden. Wenn du eine Sicherung hast, füge sie jetzt ein.','Your saved data could not be read. If you have a backup, paste it now.','Kayıtlı verilerin okunamadı. Yedeğin varsa şimdi yapıştır.','Tes données enregistrées n’ont pas pu être lues. Si tu as une sauvegarde, colle-la maintenant.','No se pudieron leer tus datos guardados. Si tienes una copia, pégala ahora.','تعذرت قراءة بياناتك المحفوظة. إذا كانت لديك نسخة احتياطية فالصقها الآن.'],
- wSave:['Speichern fehlgeschlagen. Deine letzten Änderungen gehen beim Schließen verloren. Kopiere jetzt eine Sicherung und lass die App offen.','Saving failed. Your latest changes will be lost when you close the app. Copy a backup now and keep the app open.','Kaydedilemedi. Kapatırsan son değişikliklerin kaybolur. Şimdi bir yedek kopyala ve uygulamayı açık tut.','Échec de l’enregistrement. Tes dernières modifications seront perdues à la fermeture. Copie une sauvegarde maintenant et laisse l’app ouverte.','Error al guardar. Tus últimos cambios se perderán al cerrar. Copia ahora una copia de seguridad y deja la app abierta.','فشل الحفظ. ستفقد آخر تغييراتك عند الإغلاق. انسخ نسخة احتياطية الآن وأبقِ التطبيق مفتوحًا.']
+ wSave:['Speichern fehlgeschlagen. Deine letzten Änderungen gehen beim Schließen verloren. Sichere jetzt deine Daten und lass die App offen.','Saving failed. Your latest changes will be lost when you close the app. Back up your data now and keep the app open.','Kaydedilemedi. Kapatırsan son değişikliklerin kaybolur. Şimdi verilerini yedekle ve uygulamayı açık tut.','Échec de l’enregistrement. Tes dernières modifications seront perdues à la fermeture. Sauvegarde tes données maintenant et laisse l’app ouverte.','Error al guardar. Tus últimos cambios se perderán al cerrar. Guarda ahora tus datos y deja la app abierta.','فشل الحفظ. ستفقد آخر تغييراتك عند الإغلاق. احفظ نسخة من بياناتك الآن وأبقِ التطبيق مفتوحًا.']
 };
 const TH={
  klar:['Klar','Plain','Sade','Épuré','Claro','نقي'],creme:['Creme','Cream','Krem','Crème','Crema','كريمي'],beige:['Beige','Beige','Bej','Beige','Beige','بيج'],rose:['Rosé','Rosé','Gül','Rosé','Rosa','وردي'],
@@ -974,6 +981,7 @@ const lastDays=n=>{const t=todayKey();return [...Array(n)].map((_,i)=>shift(t,i-
 const sumOf=(r,keys)=>round2(keys.reduce((s,k)=>s+amount(r,k),0));
 const monday=k=>shift(k,-wd(k));
 // Kalenderwochen von Montag bis Sonntag: eine Woche je Seite, zum Wischen wie bei der Bildschirmzeit
+const BARH=160; // Höhe der Wochenbalken in px
 function weeksView(){
   if(!S.routines.length)return `<div class="empty">${T('noData')}</div>`;
   const t=todayKey(), now=monday(t), first=monday(S.routines.map(start).sort()[0]), list=[now];
@@ -985,14 +993,19 @@ function weeksView(){
     const range=T('toR',{a:longDate(all[0]),b:longDate(all[6])}), ago=last-i;
     const days=all.map(k=>k<=t?points([k],S.routines):{got:0,plan:0}), max=Math.max(1,...days.map(d=>Math.max(d.got,d.plan)));
     const rows=S.routines.map(r=>{
-      const sum=sumOf(r,keys), c=rate(keys,[r]);
-      return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${c.tot?T('doneOf',{a:c.hit,b:c.tot}):T('notPl')}</small></span><b>${qty(sum,r.unit)}</b></div>`:'';
+      const sum=sumOf(r,keys), c=rate(keys,[r]), got=points(keys,[r]).got;
+      return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(sum,r.unit)}${sep()}${c.tot?T('doneOf',{a:c.hit,b:c.tot}):T('notPl')}</small></span><b>${T('ptsN',{n:fmt(got)})}</b></div>`:'';
     }).join('');
     const arrow=(d,l,off)=>`<button class="btn" data-act="week" data-v="${d}" aria-label="${T(l)}" ${off?'disabled':''}>${ic(d<0?'left':'right')}</button>`;
     return `<section class="card week-card" data-week="${mon}">
      <div class="hrow">${arrow(-1,'prevW',!i)}<div class="wtitle"><h3>${ago===0?T('thisW'):ago===1?T('lastW'):cap(range)}</h3>${ago<2?`<small>${cap(range)}</small>`:''}</div>${arrow(1,'nextW',!ago)}</div>
      <div class="wsum">${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</div>
-     <div class="wbars">${days.map((d,j)=>`<div role="img" aria-label="${WDL[j]}: ${T('ptsOf',{a:fmt(d.got),b:fmt(d.plan)})}" class="${all[j]===t?'today':''}"><small>${d.got?fmt(d.got):'&nbsp;'}</small><u><i style="height:${d.plan/max*100}%"></i><b style="height:${d.got/max*100}%"></b></u><span>${WD[j]}</span></div>`).join('')}</div>
+     <div class="wbars">${days.map((d,j)=>{
+       // Ein Balken je Tag, unterteilt nach Routinen; die erste liegt unten
+       const parts=d.got?S.routines.map(r=>({r,n:points([all[j]],[r]).got})).filter(x=>x.n):[];
+       const label=`${WDL[j]}: ${T('ptsOf',{a:fmt(d.got),b:fmt(d.plan)})}${parts.map(x=>sep()+x.r.name+' '+fmt(x.n)).join('')}`;
+       return `<div role="img" aria-label="${esc(label)}" class="${all[j]===t?'today':''}"><small>${d.got?fmt(d.got):'&nbsp;'}</small><u><i style="height:${d.plan/max*100}%"></i><em style="height:${d.got/max*100}%">${parts.map(x=>`<b style="flex:${x.n};background:${x.r.color};color:${inkOn(x.r.color)}">${x.n/max*BARH>=16?fmt(x.n):''}</b>`).join('')}</em></u><span>${WD[j]}</span></div>`;
+     }).join('')}</div>
      ${rows||`<small>${T('noPlan')}</small>`}</section>`;
   }).join('')}</div>`;
 }
@@ -1367,16 +1380,36 @@ function openRename(){
 /* Sicherung */
 function exportData(){
   const txt=JSON.stringify(S);
-  openSheet(`<h2>${T('bkH')}</h2><p class="hint">${T('bkHow')}</p><textarea id="x-txt" dir="ltr" readonly aria-label="${T('bkText')}">${esc(txt)}</textarea>
-   <div class="row"><button class="big alt" data-act="close">${T('close')}</button><button class="big" id="x-copy">${T('copy')}</button></div>`);
+  openSheet(`<h2>${T('bkH')}</h2><p class="hint">${T('bkHow')}</p><button class="big" id="x-file">${T('bkFile')}</button>
+   <p class="hint">${T('bkOr')}</p><textarea id="x-txt" dir="ltr" readonly aria-label="${T('bkText')}">${esc(txt)}</textarea>
+   <div class="row"><button class="big alt" data-act="close">${T('close')}</button><button class="big alt" id="x-copy">${T('copy')}</button></div>`);
+  $('x-file').onclick=()=>saveFile(txt);
   $('x-txt').addEventListener('copy',e=>{const t=e.target;if(t.selectionEnd-t.selectionStart===t.value.length)setTimeout(markBackup)});
   $('x-copy').onclick=async()=>{
     try{await navigator.clipboard.writeText(txt);markBackup();toast(T('copied'))}
     catch(e){const t=$('x-txt');if(t){t.focus();t.select();toast(T('copyHand'))}}
   };
 }
+// Teilen-Menü (iPhone: "In Dateien sichern"), sonst normaler Download
+async function saveFile(txt){
+  const name=`Routinen-Sicherung-${todayKey()}.txt`, file=new File([txt],name,{type:'text/plain'});
+  const done=()=>{markBackup();closeSheet();toast(T('bkSaved'))};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});done();return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  const url=URL.createObjectURL(file), a=document.createElement('a');
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  done();
+}
 function importData(){
-  openSheet(`<h2>${T('bkPaste')}</h2><p class="hint">${T('impP')} ${S.routines.length?T('impRep'):''}</p><textarea id="i-txt" dir="ltr" aria-label="${T('bkText')}"></textarea><p class="err" id="i-err" role="alert"></p>${two('id="i-go"',T('restore'))}`);
+  openSheet(`<h2>${T('bkPaste')}</h2><p class="hint">${T('impP')} ${S.routines.length?T('impRep'):''}</p><label class="big alt pick">${T('bkPick')}<input type="file" id="i-file" accept=".txt,.json,text/plain,application/json"></label><textarea id="i-txt" dir="ltr" aria-label="${T('bkText')}"></textarea><p class="err" id="i-err" role="alert"></p>${two('id="i-go"',T('restore'))}`);
+  $('i-file').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{$('i-txt').value=await f.text();$('i-err').textContent=''}
+    catch(x){$('i-err').textContent=T('impErr')}
+  };
   $('i-go').onclick=()=>{
     let n;
     try{const s=JSON.parse($('i-txt').value);if(!Array.isArray(s.routines)||!s.log||typeof s.log!=='object')throw 0;n=normalize(s);if(!s.ui)n.ui=S.ui}
