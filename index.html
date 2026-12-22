@@ -770,7 +770,7 @@ function normalize(s){
       color:isCol(r.color)?r.color:COLORS[0],...(isPts(r.pts)?{pts:r.pts}:{}),created:isDay(r.created)?r.created:todayKey(),
       add:Array.isArray(r.add)?[...new Set(r.add.filter(pos).map(n=>Math.min(MAXSTEP,Number(n))))].slice(0,2):def.add,
       sub:r.sub===undefined?def.sub:pos(r.sub)?Math.min(MAXSTEP,Number(r.sub)):0,
-      hist:(Array.isArray(r.hist)?r.hist:[]).filter(h=>h&&isDay(h.until)&&pos(h.goal)).map(h=>({until:h.until,goal:Number(h.goal),days:days(h.days),...(isPts(h.pts)?{pts:h.pts}:{})})),
+      hist:(Array.isArray(r.hist)?r.hist:[]).filter(h=>h&&isDay(h.until)&&pos(h.goal)).map(h=>({until:h.until,goal:Number(h.goal),days:days(h.days)})),
       ...(Number.isInteger(r.tpl)?{tpl:r.tpl}:{})};
   };
   const recs=a=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').map(fix);
@@ -838,11 +838,11 @@ const cfg=(r,k)=>r.hist.find(h=>k<h.until)||r;
 const due=(r,k)=>cfg(r,k).days.includes(wd(k));
 const amount=(r,k)=>(S.log[k]&&S.log[k][r.id])||0;
 const done=(r,k)=>amount(r,k)>=cfg(r,k).goal;
-// Gewichtung: Punkte je Einheit, also Menge mal Punkte, auch ohne erreichtes Ziel. Ohne eigene Angabe 1. Gilt wie Ziel und Tage nicht rückwirkend.
-const ptsOf=(r,k)=>cfg(r,k).pts??r.pts??1;
+// Gewichtung: Punkte je Einheit, also Menge mal Punkte, auch ohne erreichtes Ziel. Ohne eigene Angabe 1. Es zählt immer der aktuelle Wert, auch für frühere Tage.
+const ptsOf=r=>r.pts??1;
 function points(keys,rs){
   let got=0,plan=0;
-  for(const r of rs){const s=start(r);for(const k of keys){got+=amount(r,k)*ptsOf(r,k);if(k>=s&&due(r,k))plan+=cfg(r,k).goal*ptsOf(r,k)}}
+  for(const r of rs){const s=start(r);for(const k of keys){got+=amount(r,k)*ptsOf(r);if(k>=s&&due(r,k))plan+=cfg(r,k).goal*ptsOf(r)}}
   return {got:round2(got),plan:round2(plan)}; // Kommazahlen ohne Rundungsreste
 }
 function setAmount(r,k,v){
@@ -1320,13 +1320,10 @@ function saveForm(){
   const r={id:form.id||uid(),name,unit:form.unit.trim(),goal,days:[...form.days].sort(),color:form.color,created:form.created||t,
     add:[...form.add].sort((a,b)=>a-b),sub:form.sub,hist:old?old.hist:[]};
   if(form.tpl!==undefined)r.tpl=form.tpl;
-  // Erstmals vergebene Punkte gelten auch für frühere Tage, spätere Änderungen erst ab heute
   if(pts!==1||old&&old.pts!==undefined)r.pts=pts;
   if(old){
     // Neues Ziel gilt ab heute, vergangene Tage behalten das alte
-    const was=old.pts, moved=was!==undefined&&was!==pts;
-    if((old.goal!==r.goal||old.days.join()!==r.days.join()||moved)&&start(old)<t&&!old.hist.some(h=>h.until===t))
-      r.hist=[...old.hist.map(h=>moved&&h.pts===undefined?{...h,pts:was}:h),{until:t,goal:old.goal,days:old.days,...(was===undefined?{}:{pts:was})}];
+    if((old.goal!==r.goal||old.days.join()!==r.days.join())&&start(old)<t&&!old.hist.some(h=>h.until===t))r.hist=[...old.hist,{until:t,goal:old.goal,days:old.days}];
     list[list.indexOf(old)]=r;
   }else list.push(r);
   if(form.picked)S.recent=[r.color,...S.recent.filter(c=>c.toLowerCase()!==r.color.toLowerCase())].slice(0,6);
