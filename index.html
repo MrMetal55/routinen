@@ -132,6 +132,9 @@ main{padding:18px 16px 0}
 .note small{display:block;color:var(--mute);font-size:13px}
 .empty{text-align:center;color:var(--mute);padding:36px 10px}
 .sec{font-size:18px;font-weight:600;margin:26px 4px 10px}
+.week-card{gap:8px}.week-card small{color:var(--mute);font-size:13px;display:block}
+.whead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.whead h3{margin:0;font-size:16px}.whead b{font-size:14px}
+.wrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}.wrow>span{flex:1;overflow-wrap:anywhere}.wrow>b{text-align:end;white-space:nowrap}
 /* klar getrennter Bereich für nicht geplante Routinen */
 .other{margin:28px -16px 0;padding:20px 16px 24px;background:var(--band);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
 .other h2{font-size:20px;margin:0 4px}
@@ -541,6 +544,20 @@ const TX={
  editR:['Routine ändern','Edit routine','Rutini düzenle','Modifier la routine','Editar rutina','تعديل العادة'],
  nameA:['Name der Routine','Name of the routine','Rutinin adı','Nom de la routine','Nombre de la rutina','اسم العادة'],
  namePh:['Was möchtest du machen?','What do you want to do?','Ne yapmak istiyorsun?','Que veux-tu faire ?','¿Qué quieres hacer?','ماذا تريد أن تفعل؟'],
+ pts:['Punkte','Points','Puan','Points','Puntos','النقاط'],
+ ptsH:['Punkte gibt es, wenn das Tagesziel erreicht ist. 0 heißt: zählt nicht.','You get the points when the daily goal is reached. 0 means it does not count.','Puanlar günlük hedefe ulaşınca verilir. 0: sayılmaz.','Les points sont donnés quand l’objectif du jour est atteint. 0 : ne compte pas.','Los puntos se dan al alcanzar la meta diaria. 0: no cuenta.','تُمنح النقاط عند بلوغ الهدف اليومي. 0 تعني أنها لا تُحتسب.'],
+ ePts:['Punkte: eine ganze Zahl von 0 bis 100.','Points: a whole number from 0 to 100.','Puan: 0 ile 100 arasında tam sayı.','Points : un nombre entier de 0 à 100.','Puntos: un número entero de 0 a 100.','النقاط: عدد صحيح من 0 إلى 100.'],
+ ptsN:['{n} P.','{n} pts','{n} puan','{n} pts','{n} pts','{n} نقطة'],
+ ptsToday:['heute','today','bugün','aujourd’hui','hoy','اليوم'],
+ ptsWeek:['diese Woche','this week','bu hafta','cette semaine','esta semana','هذا الأسبوع'],
+ ptsAll:['insgesamt','in total','toplam','au total','en total','المجموع'],
+ ptsOf:['{a} von {b} Punkten','{a} of {b} points','Puan: {a}/{b}','{a} points sur {b}','{a} de {b} puntos','النقاط: {a} من {b}'],
+ ptsPer:['Punkte (geplant: {n})','points (planned: {n})','puan (planlanan: {n})','points (prévus : {n})','puntos (previstos: {n})','نقاط (المخطط: {n})'],
+ ov7:['Letzte 7 Tage','Last 7 days','Son 7 gün','7 derniers jours','Últimos 7 días','آخر 7 أيام'],
+ ovW:['Wochen (Mo–So)','Weeks (Mon–Sun)','Haftalar (Pzt–Paz)','Semaines (lun–dim)','Semanas (lun–dom)','الأسابيع (الإثنين–الأحد)'],
+ thisW:['Diese Woche','This week','Bu hafta','Cette semaine','Esta semana','هذا الأسبوع'],
+ lastW:['Letzte Woche','Last week','Geçen hafta','La semaine dernière','La semana pasada','الأسبوع الماضي'],
+ older:['Ältere Wochen zeigen','Show older weeks','Eski haftaları göster','Voir les semaines précédentes','Ver semanas anteriores','عرض أسابيع أقدم'],
  goalDay:['Ziel pro Tag','Daily goal','Günlük hedef','Objectif par jour','Meta diaria','الهدف اليومي'],
  unit:['Einheit','Unit','Birim','Unité','Unidad','الوحدة'],
  ownU:['Eigene Einheit','Your own unit','Kendi birimin','Ta propre unité','Tu propia unidad','وحدة خاصة'],
@@ -714,21 +731,22 @@ setLang(detect());
 let S=load();
 setLang(S.ui.lang);applyTheme();
 let view='list', day=todayKey(), dirty=false;
-const st={range:30,rid:'all',month:todayKey().slice(0,7),sel:null,cal:null};
+const st={range:30,rid:'all',month:todayKey().slice(0,7),sel:null,cal:null,ov:'7',weeks:4};
 function blank(){return {routines:[],log:{},upd:{},notes:{},recent:[],user:null,onboarded:false,ui:{mode:'auto',light:'klar',dark:'schwarz',lang:detect()}}}
 // Bringt alte Stände und eingefügte Sicherungen auf das aktuelle Format
 function normalize(s){
   const o={...blank(),...s};
+  const isPts=n=>Number.isInteger(n)&&n>=0&&n<=100;
   const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k), isCol=c=>/^#[0-9a-f]{6}$/i.test(c), pos=n=>Number(n)>0&&isFinite(n);
   const days=d=>{const x=Array.isArray(d)?[...new Set(d)].filter(n=>ALL.includes(n)).sort():[];return x.length?x:[...ALL]};
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   const fix=r=>{
     const goal=pos(r.goal)?Number(r.goal):1, def=defBtns(goal);
     return {id:String(r.id||uid()).replace(/[^\w-]/g,''),name:String(r.name||'Routine'),unit:String(r.unit||'Mal'),goal,days:days(r.days),
-      color:isCol(r.color)?r.color:COLORS[0],created:isDay(r.created)?r.created:todayKey(),
+      color:isCol(r.color)?r.color:COLORS[0],...(isPts(r.pts)?{pts:r.pts}:{}),created:isDay(r.created)?r.created:todayKey(),
       add:Array.isArray(r.add)?[...new Set(r.add.filter(pos).map(n=>Math.min(MAXSTEP,Number(n))))].slice(0,2):def.add,
       sub:r.sub===undefined?def.sub:pos(r.sub)?Math.min(MAXSTEP,Number(r.sub)):0,
-      hist:(Array.isArray(r.hist)?r.hist:[]).filter(h=>h&&isDay(h.until)&&pos(h.goal)).map(h=>({until:h.until,goal:Number(h.goal),days:days(h.days)})),
+      hist:(Array.isArray(r.hist)?r.hist:[]).filter(h=>h&&isDay(h.until)&&pos(h.goal)).map(h=>({until:h.until,goal:Number(h.goal),days:days(h.days),...(isPts(h.pts)?{pts:h.pts}:{})})),
       ...(Number.isInteger(r.tpl)?{tpl:r.tpl}:{})};
   };
   const recs=a=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object').map(fix);
@@ -796,6 +814,14 @@ const cfg=(r,k)=>r.hist.find(h=>k<h.until)||r;
 const due=(r,k)=>cfg(r,k).days.includes(wd(k));
 const amount=(r,k)=>(S.log[k]&&S.log[k][r.id])||0;
 const done=(r,k)=>amount(r,k)>=cfg(r,k).goal;
+// Gewichtung: gilt wie Ziel und Tage nicht rückwirkend. Ohne eigene Angabe zählt eine Routine 1 Punkt.
+const ptsOf=(r,k)=>cfg(r,k).pts??r.pts??1;
+function points(keys,rs){
+  let got=0,plan=0;
+  for(const r of rs){const s=start(r);for(const k of keys){if(done(r,k))got+=ptsOf(r,k);if(k>=s&&due(r,k))plan+=ptsOf(r,k)}}
+  return {got,plan};
+}
+const weighted=()=>S.routines.some(r=>(r.pts??1)!==1);
 function setAmount(r,k,v){
   v=Math.min(1e6,Math.max(0,round2(v)));
   const e=S.log[k]=S.log[k]||{};
@@ -896,7 +922,7 @@ function setupView(){
 }
 const items=()=>S.onboarded?S.routines:draft().list;
 function manageCard(r,i){
-  return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${qty(r.goal,r.unit)}${sep()}${daysText(r.days)}</small></div></div>
+  return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${qty(r.goal,r.unit)}${sep()}${daysText(r.days)}${r.pts!==undefined?sep()+T('ptsN',{n:fmt(r.pts)}):''}</small></div></div>
    <div class="btns"><button class="btn" style="flex:1" data-act="edit" data-v="${r.id}">${ic('pen')}${T('change')}</button><button class="btn" data-act="up" data-v="${i}" aria-label="${esc(T('upA',{n:r.name}))}" ${i?'':'disabled'}>${ic('up')}</button><button class="btn" data-act="ask-del" data-v="${r.id}" aria-label="${esc(T('delA',{n:r.name}))}">${ic('x')}</button></div></div>`;
 }
 
@@ -910,7 +936,7 @@ function listView(){
     <div class="daylabel"><h1>${dayLabel(day)}</h1><small>${dateL(day,{day:'numeric',month:'long',year:'numeric'})}</small></div>
     <button class="hbtn" data-act="next" aria-label="${T('nextD')}" ${day>=t?'disabled':''}>${ic('right')}</button></header>
   <main>
-   <div class="ring">${ringSvg(p,true)}<div style="flex:1"><b>${tot?(n===tot?T('allDone'):T('doneOf',{a:n,b:tot})):T('nothing')}</b>${tot?`<span>${n===tot?T('allDoneP'):T('left',{n:tot-n})}</span>`:''}</div>${day===t?'':`<button class="btn" data-act="today">${T('toToday')}</button>`}</div>
+   <div class="ring">${ringSvg(p,true)}<div style="flex:1"><b>${tot?(n===tot?T('allDone'):T('doneOf',{a:n,b:tot})):T('nothing')}</b>${tot?`<span>${n===tot?T('allDoneP'):T('left',{n:tot-n})}</span>`:''}${weighted()?(q=>`<span style="display:block">${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</span>`)(points([day],S.routines)):''}</div>${day===t?'':`<button class="btn" data-act="today">${T('toToday')}</button>`}</div>
    ${backupDue()?`<div class="card" style="margin-bottom:12px"><h3>${T('bkTime')}</h3><p class="hint">${backupText()} ${T('bkHow')}</p><div class="row"><button class="btn" data-act="later">${T('tomorrow')}</button><button class="btn main" data-act="export">${T('bkNow')}</button></div></div>`:''}
    ${S.routines.length?'':`<div class="empty">${T('noRout')}</div>`}
    <div class="list">${plan.map(card).join('')}</div>
@@ -937,15 +963,34 @@ function card(r){
 function rate(keys,rs){let tot=0,hit=0;for(const r of rs){const s=start(r);for(const k of keys)if(k>=s&&due(r,k)){tot++;if(done(r,k))hit++}}return {tot,hit,p:tot?hit/tot:null}}
 const lastDays=n=>{const t=todayKey();return [...Array(n)].map((_,i)=>shift(t,i-n+1))};
 const sumOf=(r,keys)=>round2(keys.reduce((s,k)=>s+amount(r,k),0));
+const monday=k=>shift(k,-wd(k));
+// Kalenderwochen von Montag bis Sonntag, die neueste zuerst
+function weeksView(){
+  if(!S.routines.length)return `<div class="empty">${T('noData')}</div>`;
+  const t=todayKey(), first=monday(S.routines.map(start).sort()[0]), list=[];
+  let m=monday(t);
+  for(;list.length<st.weeks&&m>=first;m=shift(m,-7))list.push(m);
+  return `<div class="list">${list.map((mon,i)=>{
+    const all=[...Array(7)].map((_,j)=>shift(mon,j)), keys=all.filter(k=>k<=t), q=points(keys,S.routines);
+    const range=T('toR',{a:longDate(all[0]),b:longDate(all[6])});
+    const rows=S.routines.map(r=>{
+      const sum=sumOf(r,keys), c=rate(keys,[r]);
+      return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${c.tot?T('doneOf',{a:c.hit,b:c.tot}):T('notPl')}</small></span><b>${qty(sum,r.unit)}</b></div>`:'';
+    }).join('');
+    return `<div class="card week-card"><div class="whead"><h3>${i===0?T('thisW'):i===1?T('lastW'):cap(range)}</h3><b>${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</b></div>${i<2?`<small>${cap(range)}</small>`:''}${rows||`<small>${T('noPlan')}</small>`}</div>`;
+  }).join('')}</div>${m>=first?`<button class="big alt" style="margin-top:12px" data-act="older">${T('older')}</button>`:''}`;
+}
 function statsView(){
   const keys=lastDays(7), q=rate(lastDays(30),S.routines);
   const active=Object.keys(S.log).filter(k=>S.routines.some(r=>amount(r,k))).length;
   return bar(T('overview'),'',`<button class="hbtn" data-act="tab" data-v="detail">${T('moreSt')}${ic('right')}</button>`)+`<main>
    <div class="kpi"><div><b>${q.tot?pct(q.p):'–'}</b><span>${T('k30')}</span></div><div><b>${Math.max(0,...S.routines.map(streak))}</b><span>${T('kRun')}</span></div><div><b>${active}</b><span>${T('kAct')}</span></div></div>
-   <h2 class="sec">${T('last7')}</h2>
-   <div class="list">${S.routines.map(r=>{const sum=sumOf(r,keys),s=streak(r);
+   <h2 class="sec">${T('pts')}</h2>
+   <div class="kpi">${[['ptsToday',[todayKey()]],['ptsWeek',lastDays(wd(todayKey())+1)],['ptsAll',Object.keys(S.log)]].map(([l,k])=>`<div><b>${fmt(points(k,S.routines).got)}</b><span>${T(l)}</span></div>`).join('')}</div>
+   <div class="seg c2" style="margin:22px 0 12px">${[['7','ov7'],['w','ovW']].map(([v,l])=>`<button data-act="ov" data-v="${v}" aria-pressed="${st.ov===v}" class="${st.ov===v?'on':''}">${T(l)}</button>`).join('')}</div>
+   ${st.ov==='w'?weeksView():`<div class="list">${S.routines.map(r=>{const sum=sumOf(r,keys),s=streak(r);
      return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${T('in7',{x:qty(sum,r.unit)})}</small></div>${s?`<div class="streak">${T('streak',{n:`<b>${s}</b>`})}</div>`:''}</div>
-     <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/cfg(r,k).goal);return `<div><u class="${a||due(r,k)?'':'no'}" role="img" aria-label="${WDL[wd(k)]}: ${qty(a,r.unit)}">${a?`<i style="background:${r.color};opacity:${.3+p*.7}"></i>`:''}</u>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||`<div class="empty">${T('noData')}</div>`}</div>
+     <div class="week">${keys.map(k=>{const a=amount(r,k),p=Math.min(1,a/cfg(r,k).goal);return `<div><u class="${a||due(r,k)?'':'no'}" role="img" aria-label="${WDL[wd(k)]}: ${qty(a,r.unit)}">${a?`<i style="background:${r.color};opacity:${.3+p*.7}"></i>`:''}</u>${WD[wd(k)]}</div>`}).join('')}</div></div>`}).join('')||`<div class="empty">${T('noData')}</div>`}</div>`}
   </main>`;
 }
 
@@ -1009,7 +1054,7 @@ function detailView(){
   return head+`<main>
    <div class="seg">${[7,30,90,365].map(v=>`<button data-act="range" data-v="${v}" aria-pressed="${st.range===v}" class="${st.range===v?'on':''}">${T('r'+v)}</button>`).join('')}</div>
    <div class="pickr" style="margin-top:10px"><select class="field" id="st-r" aria-label="${T('pickR')}"><option value="all">${T('allR')}</option>${S.routines.map(x=>`<option value="${x.id}" ${x.id===st.rid?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${ic('down')}</div>
-   <div class="kpi two" style="margin-top:12px">${kp(q.tot?pct(q.p):'–',ful)}${k2}</div>
+   <div class="kpi two" style="margin-top:12px">${(p=>`<div style="grid-column:1/-1"><b>${fmt(p.got)}</b><span>${T('ptsPer',{n:fmt(p.plan)})}</span></div>`)(points(keys,rs))}${kp(q.tot?pct(q.p):'–',ful)}${k2}</div>
    <h2 class="sec">${one?cap(esc(un(r.unit))):cap(T('ful'))} ${per}</h2>
    <div class="card"><p class="read" id="read">${data[st.sel].text}</p>
     <div class="plot"><div class="yax"><span>${one?fmt(max):pct(1)}</span><span>${one?fmt(max/2):pct(.5)}</span><span>0</span></div>
@@ -1150,12 +1195,14 @@ function openForm(r){
    <input class="field name" id="f-name" aria-label="${T('nameA')}" placeholder="${T('namePh')}" value="${esc(form.name)}" maxlength="40" enterkeyhint="done" autocomplete="off">
    <div class="rows">
     <label class="frow"><span>${T('goalDay')}</span><input id="f-goal" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${plain(form.goal)}"></label>
+    <label class="frow"><span>${T('pts')}</span><input id="f-pts" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${form.pts??1}"></label>
     ${row('unit',T('unit'))}${fold('unit',`<div class="chips">${units.map(u=>`<button class="chip" data-act="unit" data-v="${esc(u)}">${esc(un(u))}</button>`).join('')}</div><label class="lab">${T('ownU')}<input class="field" id="f-unit" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(un(form.unit))}"></label>`)}
     ${row('btn',T('steps'))}${fold('btn',`<span class="sub">${T('stAdd')}</span><div class="chips" id="st-add"></div><span class="sub">${T('stSub')}</span><div class="chips" id="st-sub"></div>
      <div><label class="sub" for="f-own">${T('stOwn')}</label><div class="own" dir="ltr"><button class="btn" data-act="own" data-v="-" aria-label="${T('stSubA')}">−</button><input class="field" id="f-own" inputmode="decimal" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="own" data-v="+" aria-label="${T('stAddA')}">+</button></div></div><p class="hint">${T('stP')}</p>`)}
     ${row('days',T('days'))}${fold('days',`<div class="days">${WD.map((d,i)=>`<button data-act="day" data-v="${i}" aria-label="${WDL[i]}">${d}</button>`).join('')}</div><div class="chips">${[ALL,[0,1,2,3,4],[5,6]].map(d=>`<button class="chip" data-act="preset" data-v="${d.join('')}">${cap(daysText(d))}</button>`).join('')}</div>`)}
     ${row('color',T('color'))}${fold('color',`<span class="sub">${T('stdCol')}</span><div class="colors">${COLORS.map(sw).join('')}</div>${S.recent.length?`<span class="sub">${T('recCol')}</span><div class="colors">${S.recent.map(sw).join('')}</div>`:''}<span class="sub">${T('spec')}</span><div class="spec" id="spec" tabindex="0" role="slider" aria-label="${T('spec')}" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><canvas width="180" height="66"></canvas><i></i></div>`)}
    </div>
+   <p class="hint">${T('ptsH')}</p>
    <p class="err" id="f-err" role="alert"></p>
    ${two('data-act="save-form"')}
    ${form.id?`<button class="danger" data-act="ask-del" data-v="${form.id}">${T('delR')}</button>`:''}`);
@@ -1210,6 +1257,8 @@ function saveForm(){
   const name=$('f-name').value.trim(), goal=num($('f-goal').value);
   if(!name)return fail('eName','f-name');
   if(!(goal>0))return fail('eGoal','f-goal');
+  const pts=num($('f-pts').value);
+  if(!(Number.isInteger(pts)&&pts>=0&&pts<=100))return fail('ePts','f-pts');
   if(!form.unit.trim())return fail('eUnit',null,'unit');
   if(!form.days.length)return fail('eDays',null,'days');
   if($('f-own').value.trim())return fail('stLeft',null,'btn');
@@ -1217,9 +1266,13 @@ function saveForm(){
   const r={id:form.id||uid(),name,unit:form.unit.trim(),goal,days:[...form.days].sort(),color:form.color,created:form.created||t,
     add:[...form.add].sort((a,b)=>a-b),sub:form.sub,hist:old?old.hist:[]};
   if(form.tpl!==undefined)r.tpl=form.tpl;
+  // Erstmals vergebene Punkte gelten auch für frühere Tage, spätere Änderungen erst ab heute
+  if(pts!==1||old&&old.pts!==undefined)r.pts=pts;
   if(old){
     // Neues Ziel gilt ab heute, vergangene Tage behalten das alte
-    if((old.goal!==r.goal||old.days.join()!==r.days.join())&&start(old)<t&&!old.hist.some(h=>h.until===t))r.hist=[...old.hist,{until:t,goal:old.goal,days:old.days}];
+    const was=old.pts, moved=was!==undefined&&was!==pts;
+    if((old.goal!==r.goal||old.days.join()!==r.days.join()||moved)&&start(old)<t&&!old.hist.some(h=>h.until===t))
+      r.hist=[...old.hist.map(h=>moved&&h.pts===undefined?{...h,pts:was}:h),{until:t,goal:old.goal,days:old.days,...(was===undefined?{}:{pts:was})}];
     list[list.indexOf(old)]=r;
   }else list.push(r);
   if(form.picked)S.recent=[r.color,...S.recent.filter(c=>c.toLowerCase()!==r.color.toLowerCase())].slice(0,6);
@@ -1389,7 +1442,8 @@ document.addEventListener('touchcancel',()=>swEnd(false));
 
 /* ---------- Bedienung ---------- */
 const ACT={
-  tab:v=>{if(v==='list')day=todayKey();go(v)},
+  tab:v=>{if(v==='list')day=todayKey();if(v==='detail'){st.sel=st.cal=null;st.month=todayKey().slice(0,7)}go(v)},
+  ov:v=>{st.ov=v;render()}, older:()=>{st.weeks+=4;render()},
   prev:()=>{day=shift(day,-1);render()},
   next:()=>{if(day<todayKey()){day=shift(day,1);render()}},
   today:()=>{day=todayKey();render()},
