@@ -564,8 +564,10 @@ const TX={
  nameA:['Name der Routine','Name of the routine','Rutinin adı','Nom de la routine','Nombre de la rutina','اسم العادة'],
  namePh:['Was möchtest du machen?','What do you want to do?','Ne yapmak istiyorsun?','Que veux-tu faire ?','¿Qué quieres hacer?','ماذا تريد أن تفعل؟'],
  pts:['Punkte','Points','Puan','Points','Puntos','النقاط'],
- ptsH:['Punkte gibt es, wenn das Tagesziel erreicht ist. 0 heißt: zählt nicht.','You get the points when the daily goal is reached. 0 means it does not count.','Puanlar günlük hedefe ulaşınca verilir. 0: sayılmaz.','Les points sont donnés quand l’objectif du jour est atteint. 0 : ne compte pas.','Los puntos se dan al alcanzar la meta diaria. 0: no cuenta.','تُمنح النقاط عند بلوغ الهدف اليومي. 0 تعني أنها لا تُحتسب.'],
- ePts:['Punkte: eine ganze Zahl von 0 bis 100.','Points: a whole number from 0 to 100.','Puan: 0 ile 100 arasında tam sayı.','Points : un nombre entier de 0 à 100.','Puntos: un número entero de 0 a 100.','النقاط: عدد صحيح من 0 إلى 100.'],
+ ptsH:['Jede erledigte Einheit bringt so viele Punkte, auch bevor das Ziel erreicht ist. 0 heißt: zählt nicht.','Every unit you do earns this many points, even before the goal is reached. 0 means it does not count.','Yapılan her birim, hedefe ulaşmadan da bu kadar puan kazandırır. 0: sayılmaz.','Chaque unité faite rapporte ce nombre de points, même avant l’objectif. 0 : ne compte pas.','Cada unidad hecha da estos puntos, incluso antes de llegar a la meta. 0: no cuenta.','كل وحدة تنجزها تمنحك هذا العدد من النقاط حتى قبل بلوغ الهدف. 0 تعني أنها لا تُحتسب.'],
+ ptsPerU:['Punkte je 1 {u}','Points per 1 {u}','1 {u} için puan','Points par 1 {u}','Puntos por 1 {u}','النقاط لكل 1 {u}'],
+ ptsEach:['{n} P. je {u}','{n} pts per {u}','{u} başına {n} puan','{n} pts par {u}','{n} pts por {u}','{n} نقطة لكل {u}'],
+ ePts:['Punkte: eine Zahl von 0 bis 100, zum Beispiel 0,5.','Points: a number from 0 to 100, for example 0.5.','Puan: 0 ile 100 arasında bir sayı, örneğin 0,5.','Points : un nombre de 0 à 100, par exemple 0,5.','Puntos: un número de 0 a 100, por ejemplo 0,5.','النقاط: عدد من 0 إلى 100، مثل 0.5.'],
  ptsN:['{n} P.','{n} pts','{n} puan','{n} pts','{n} pts','{n} نقطة'],
  ptsToday:['heute','today','bugün','aujourd’hui','hoy','اليوم'],
  ptsWeek:['diese Woche','this week','bu hafta','cette semaine','esta semana','هذا الأسبوع'],
@@ -758,7 +760,7 @@ function blank(){return {routines:[],log:{},upd:{},notes:{},recent:[],user:null,
 // Bringt alte Stände und eingefügte Sicherungen auf das aktuelle Format
 function normalize(s){
   const o={...blank(),...s};
-  const isPts=n=>Number.isInteger(n)&&n>=0&&n<=100;
+  const isPts=n=>typeof n==='number'&&n>=0&&n<=100;
   const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k), isCol=c=>/^#[0-9a-f]{6}$/i.test(c), pos=n=>Number(n)>0&&isFinite(n);
   const days=d=>{const x=Array.isArray(d)?[...new Set(d)].filter(n=>ALL.includes(n)).sort():[];return x.length?x:[...ALL]};
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
@@ -836,14 +838,13 @@ const cfg=(r,k)=>r.hist.find(h=>k<h.until)||r;
 const due=(r,k)=>cfg(r,k).days.includes(wd(k));
 const amount=(r,k)=>(S.log[k]&&S.log[k][r.id])||0;
 const done=(r,k)=>amount(r,k)>=cfg(r,k).goal;
-// Gewichtung: gilt wie Ziel und Tage nicht rückwirkend. Ohne eigene Angabe zählt eine Routine 1 Punkt.
+// Gewichtung: Punkte je Einheit, also Menge mal Punkte, auch ohne erreichtes Ziel. Ohne eigene Angabe 1. Gilt wie Ziel und Tage nicht rückwirkend.
 const ptsOf=(r,k)=>cfg(r,k).pts??r.pts??1;
 function points(keys,rs){
   let got=0,plan=0;
-  for(const r of rs){const s=start(r);for(const k of keys){if(done(r,k))got+=ptsOf(r,k);if(k>=s&&due(r,k))plan+=ptsOf(r,k)}}
-  return {got,plan};
+  for(const r of rs){const s=start(r);for(const k of keys){got+=amount(r,k)*ptsOf(r,k);if(k>=s&&due(r,k))plan+=cfg(r,k).goal*ptsOf(r,k)}}
+  return {got:round2(got),plan:round2(plan)}; // Kommazahlen ohne Rundungsreste
 }
-const weighted=()=>S.routines.some(r=>(r.pts??1)!==1);
 function setAmount(r,k,v){
   v=Math.min(1e6,Math.max(0,round2(v)));
   const e=S.log[k]=S.log[k]||{};
@@ -944,7 +945,7 @@ function setupView(){
 }
 const items=()=>S.onboarded?S.routines:draft().list;
 function manageCard(r,i){
-  return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${qty(r.goal,r.unit)}${sep()}${daysText(r.days)}${r.pts!==undefined?sep()+T('ptsN',{n:fmt(r.pts)}):''}</small></div></div>
+  return `<div class="card tint" style="--c:${r.color}"><div class="top">${sq(r.color)}<div class="title"><h3>${nm(r)}</h3><small>${qty(r.goal,r.unit)}${sep()}${daysText(r.days)}${r.pts!==undefined?sep()+T('ptsEach',{n:fmt(r.pts),u:esc(un(r.unit,1))}):''}</small></div></div>
    <div class="btns"><button class="btn" style="flex:1" data-act="edit" data-v="${r.id}">${ic('pen')}${T('change')}</button><button class="btn" data-act="up" data-v="${i}" aria-label="${esc(T('upA',{n:r.name}))}" ${i?'':'disabled'}>${ic('up')}</button><button class="btn" data-act="ask-del" data-v="${r.id}" aria-label="${esc(T('delA',{n:r.name}))}">${ic('x')}</button></div></div>`;
 }
 
@@ -958,7 +959,7 @@ function listView(){
     <div class="daylabel"><h1>${dayLabel(day)}</h1><small>${dateL(day,{day:'numeric',month:'long',year:'numeric'})}</small></div>
     <button class="hbtn" data-act="next" aria-label="${T('nextD')}" ${day>=t?'disabled':''}>${ic('right')}</button></header>
   <main>
-   <div class="ring">${ringSvg(p,true)}<div style="flex:1"><b>${tot?(n===tot?T('allDone'):T('doneOf',{a:n,b:tot})):T('nothing')}</b>${tot?`<span>${n===tot?T('allDoneP'):T('left',{n:tot-n})}</span>`:''}${weighted()?(q=>`<span style="display:block">${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</span>`)(points([day],S.routines)):''}</div>${day===t?'':`<button class="btn" data-act="today">${T('toToday')}</button>`}</div>
+   <div class="ring">${ringSvg(p,true)}<div style="flex:1"><b>${tot?(n===tot?T('allDone'):T('doneOf',{a:n,b:tot})):T('nothing')}</b>${tot?`<span>${n===tot?T('allDoneP'):T('left',{n:tot-n})}</span>`:''}${S.routines.length?(q=>`<span style="display:block">${T('ptsOf',{a:fmt(q.got),b:fmt(q.plan)})}</span>`)(points([day],S.routines)):''}</div>${day===t?'':`<button class="btn" data-act="today">${T('toToday')}</button>`}</div>
    ${backupDue()?`<div class="card" style="margin-bottom:12px"><h3>${T('bkTime')}</h3><p class="hint">${backupText()} ${T('bkHow')}</p><div class="row"><button class="btn" data-act="later">${T('tomorrow')}</button><button class="btn main" data-act="export">${T('bkNow')}</button></div></div>`:''}
    ${S.routines.length?'':`<div class="empty">${T('noRout')}</div>`}
    <div class="list">${plan.map(card).join('')}</div>
@@ -1002,7 +1003,7 @@ function weeksView(){
     const sel=all.includes(st.wday)&&st.wday<=t?st.wday:null, dq=sel&&days[all.indexOf(sel)];
     const rows=sel?S.routines.map(r=>{
       const a=amount(r,sel), ok=done(r,sel);
-      return a||sel>=start(r)&&due(r,sel)?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(a,r.unit)}${sep()}${T('goalOf',{g:qty(cfg(r,sel).goal,r.unit)})}</small></span>${ok?ic('check'):''}<b>${T('ptsN',{n:fmt(ok?ptsOf(r,sel):0)})}</b></div>`:'';
+      return a||sel>=start(r)&&due(r,sel)?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(a,r.unit)}${sep()}${T('goalOf',{g:qty(cfg(r,sel).goal,r.unit)})}</small></span>${ok?ic('check'):''}<b>${T('ptsN',{n:fmt(points([sel],[r]).got)})}</b></div>`:'';
     }).join(''):S.routines.map(r=>{
       const sum=sumOf(r,keys), c=rate(keys,[r]), got=points(keys,[r]).got;
       return sum||c.tot?`<div class="wrow">${sq(r.color)}<span>${nm(r)}<small>${qty(sum,r.unit)}${sep()}${c.tot?T('doneOf',{a:c.hit,b:c.tot}):T('notPl')}</small></span><b>${T('ptsN',{n:fmt(got)})}</b></div>`:'';
@@ -1248,7 +1249,7 @@ function openForm(r){
    <input class="field name" id="f-name" aria-label="${T('nameA')}" placeholder="${T('namePh')}" value="${esc(form.name)}" maxlength="40" enterkeyhint="done" autocomplete="off">
    <div class="rows">
     <label class="frow"><span>${T('goalDay')}</span><input id="f-goal" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${plain(form.goal)}"></label>
-    <label class="frow"><span>${T('pts')}</span><input id="f-pts" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${form.pts??1}"></label>
+    <label class="frow"><span id="l-pts"></span><input id="f-pts" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${plain(form.pts??1)}"></label>
     ${row('unit',T('unit'))}${fold('unit',`<div class="chips">${units.map(u=>`<button class="chip" data-act="unit" data-v="${esc(u)}">${esc(un(u))}</button>`).join('')}</div><label class="lab">${T('ownU')}<input class="field" id="f-unit" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(un(form.unit))}"></label>`)}
     ${row('btn',T('steps'))}${fold('btn',`<span class="sub">${T('stAdd')}</span><div class="chips" id="st-add"></div><span class="sub">${T('stSub')}</span><div class="chips" id="st-sub"></div>
      <div><label class="sub" for="f-own">${T('stOwn')}</label><div class="own" dir="ltr"><button class="btn" data-act="own" data-v="-" aria-label="${T('stSubA')}">−</button><input class="field" id="f-own" inputmode="decimal" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="own" data-v="+" aria-label="${T('stAddA')}">+</button></div></div><p class="hint">${T('stP')}</p>`)}
@@ -1263,6 +1264,7 @@ function openForm(r){
 }
 function syncForm(){
   $('s-unit').textContent=un(form.unit)||'–';
+  $('l-pts').textContent=T('ptsPerU',{u:un(form.unit,1)||'–'});
   $('s-days').textContent=form.days.length?cap(daysText(form.days)):T('none');
   $('s-color').innerHTML=`<i class="sw" style="background:${form.color}"></i>`;
   const g=num($('f-goal').value);
@@ -1310,8 +1312,8 @@ function saveForm(){
   const name=$('f-name').value.trim(), goal=num($('f-goal').value);
   if(!name)return fail('eName','f-name');
   if(!(goal>0))return fail('eGoal','f-goal');
-  const pts=num($('f-pts').value);
-  if(!(Number.isInteger(pts)&&pts>=0&&pts<=100))return fail('ePts','f-pts');
+  const pts=round2(num($('f-pts').value));
+  if(!(pts>=0&&pts<=100))return fail('ePts','f-pts');
   if(!form.unit.trim())return fail('eUnit',null,'unit');
   if(!form.days.length)return fail('eDays',null,'days');
   if($('f-own').value.trim())return fail('stLeft',null,'btn');
