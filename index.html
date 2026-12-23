@@ -833,12 +833,12 @@ function backupText(){return S.lastBackup?T('bkLast',{d:new Date(S.lastBackup).t
 function markBackup(){S.lastBackup=Date.now();delete S.remindAfter;save();render()}
 
 const find=id=>S.routines.find(r=>r.id===id);
-// Ziel und Tage, wie sie an diesem Datum galten (Änderungen gelten nicht rückwirkend)
-const cfg=(r,k)=>r.hist.find(h=>k<h.until)||r;
+// Es zählen immer das aktuelle Ziel und die aktuellen Tage, auch für vergangene Wochen (hist wird nur noch mitgeführt)
+const cfg=r=>r;
 const due=(r,k)=>cfg(r,k).days.includes(wd(k));
 const amount=(r,k)=>(S.log[k]&&S.log[k][r.id])||0;
 const done=(r,k)=>amount(r,k)>=cfg(r,k).goal;
-// Gewichtung: Punkte je Einheit, also Menge mal Punkte, auch ohne erreichtes Ziel. Ohne eigene Angabe 1. Es zählt immer der aktuelle Wert, auch für frühere Tage.
+// Gewichtung: Punkte je Einheit, also Menge mal Punkte, auch ohne erreichtes Ziel. Ohne eigene Angabe 1.
 const ptsOf=r=>r.pts??1;
 function points(keys,rs){
   let got=0,plan=0;
@@ -1322,8 +1322,6 @@ function saveForm(){
   if(form.tpl!==undefined)r.tpl=form.tpl;
   if(pts!==1||old&&old.pts!==undefined)r.pts=pts;
   if(old){
-    // Neues Ziel gilt ab heute, vergangene Tage behalten das alte
-    if((old.goal!==r.goal||old.days.join()!==r.days.join())&&start(old)<t&&!old.hist.some(h=>h.until===t))r.hist=[...old.hist,{until:t,goal:old.goal,days:old.days}];
     list[list.indexOf(old)]=r;
   }else list.push(r);
   if(form.picked)S.recent=[r.color,...S.recent.filter(c=>c.toLowerCase()!==r.color.toLowerCase())].slice(0,6);
