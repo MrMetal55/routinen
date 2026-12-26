@@ -402,10 +402,9 @@ const LOCS=['de-DE','en-GB','tr-TR','fr-FR','es-ES','ar-u-ca-gregory-nu-latn'];
 // Reihenfolge immer: Deutsch, Englisch, Türkisch, Französisch, Spanisch, Arabisch
 const TX={
  list:['Liste','List','Liste','Liste','Lista','القائمة'],
- todo:['To-do','To-do','Yapılacak','À faire','Tareas','المهام'],
+ todo:['To-Dos','To-Dos','Yapılacak','À faire','Tareas','المهام'],
  newT:['Neue Aufgabe','New task','Yeni görev','Nouvelle tâche','Nueva tarea','مهمة جديدة'],
  addT:['Hinzufügen','Add','Ekle','Ajouter','Añadir','إضافة'],
- todoP:['Für einmalige Aufgaben. Abgehakte verschwinden nach einem Tag.','For one-off tasks. Ticked ones disappear after a day.','Tek seferlik işler için. İşaretlenenler bir gün sonra kaybolur.','Pour les tâches ponctuelles. Les tâches cochées disparaissent au bout d’un jour.','Para tareas de una sola vez. Las marcadas desaparecen al cabo de un día.','للمهام التي تُنجز مرة واحدة. تختفي المهام المنجزة بعد يوم.'],
  noTodo:['Keine offenen Aufgaben.','No open tasks.','Açık görev yok.','Aucune tâche en cours.','No hay tareas pendientes.','لا توجد مهام مفتوحة.'],
  doneH:['Erledigt','Done','Tamamlananlar','Terminées','Hechas','المنجزة'],
  delT:['Die Aufgabe wird gelöscht. Das lässt sich nicht rückgängig machen.','The task will be deleted. This cannot be undone.','Görev silinecek. Bu işlem geri alınamaz.','La tâche sera supprimée. C’est irréversible.','La tarea se eliminará. No se puede deshacer.','ستُحذف المهمة. لا يمكن التراجع عن ذلك.'],
@@ -1006,7 +1005,6 @@ function todoRow(x){
 function todoView(){
   const open=S.todos.filter(x=>!x.done), fin=S.todos.filter(x=>x.done).sort((a,b)=>b.done-a.done);
   return bar(T('todo'))+`<main>
-   <p class="hint">${T('todoP')}</p>
    <div class="tdadd"><input class="field" id="td-in" maxlength="200" dir="auto" autocomplete="off" enterkeyhint="done" aria-label="${T('newT')}" placeholder="${T('newT')}" value="${esc(tdText)}"><button class="btn main" data-act="td-add">${T('addT')}</button></div>
    ${open.length?`<div class="list">${open.map(todoRow).join('')}</div>`:`<div class="empty">${T('noTodo')}</div>`}
    ${fin.length?`<h2 class="sec">${T('doneH')}</h2><div class="list">${fin.map(todoRow).join('')}</div>`:''}
