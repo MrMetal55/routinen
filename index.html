@@ -405,7 +405,7 @@ const TX={
  todo:['To-do','To-do','Yapılacak','À faire','Tareas','المهام'],
  newT:['Neue Aufgabe','New task','Yeni görev','Nouvelle tâche','Nueva tarea','مهمة جديدة'],
  addT:['Hinzufügen','Add','Ekle','Ajouter','Añadir','إضافة'],
- todoP:['Für einmalige Aufgaben. Abhaken, und sie sind erledigt.','For one-off tasks. Tick them off and they are done.','Tek seferlik işler için. İşaretle, bitsin.','Pour les tâches ponctuelles. Coche-les et c’est fait.','Para tareas de una sola vez. Márcalas y listo.','للمهام التي تُنجز مرة واحدة. ضع علامة وانتهى الأمر.'],
+ todoP:['Für einmalige Aufgaben. Abgehakte verschwinden nach einem Tag.','For one-off tasks. Ticked ones disappear after a day.','Tek seferlik işler için. İşaretlenenler bir gün sonra kaybolur.','Pour les tâches ponctuelles. Les tâches cochées disparaissent au bout d’un jour.','Para tareas de una sola vez. Las marcadas desaparecen al cabo de un día.','للمهام التي تُنجز مرة واحدة. تختفي المهام المنجزة بعد يوم.'],
  noTodo:['Keine offenen Aufgaben.','No open tasks.','Açık görev yok.','Aucune tâche en cours.','No hay tareas pendientes.','لا توجد مهام مفتوحة.'],
  doneH:['Erledigt','Done','Tamamlananlar','Terminées','Hechas','المنجزة'],
  delT:['Die Aufgabe wird gelöscht. Das lässt sich nicht rückgängig machen.','The task will be deleted. This cannot be undone.','Görev silinecek. Bu işlem geri alınamaz.','La tâche sera supprimée. C’est irréversible.','La tarea se eliminará. No se puede deshacer.','ستُحذف المهمة. لا يمكن التراجع عن ذلك.'],
@@ -890,9 +890,12 @@ function removeRoutine(id){
   if(st.rid===id)st.rid='all';
   save();
 }
-/* Notizen laufen am nächsten Tag um 14 Uhr ab */
+/* Notizen laufen am nächsten Tag um 14 Uhr ab, erledigte To-dos nach 24 Stunden */
 function noteEnd(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,14).getTime()}
-function purgeNotes(){let c=false;for(const id in S.notes)if(S.notes[id].exp<=Date.now()){delete S.notes[id];c=true}if(c)save();return c}
+function purgeNotes(){let c=false;for(const id in S.notes)if(S.notes[id].exp<=Date.now()){delete S.notes[id];c=true}
+  // Abgehakte To-dos verschwinden einen Tag später von selbst
+  const keep=S.todos.filter(x=>!x.done||x.done>Date.now()-DAY);if(keep.length<S.todos.length){S.todos=keep;c=true}
+  if(c)save();return c}
 function noteOf(r){const n=S.notes[r.id];return n&&n.exp>Date.now()?n:null}
 function updText(r){
   const ts=S.upd[day]&&S.upd[day][r.id];if(!ts)return '';
