@@ -135,6 +135,9 @@ main{padding:18px 16px 0}
 .tdrow{display:flex;align-items:center;gap:4px;padding:4px 6px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .tdrow .tdcheck{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:12px;padding:4px 6px;text-align:start}
 .tdrow .tick{border-color:var(--pri)}.tdrow.done .tick{background:var(--pri);color:var(--onpri)}
+.tdrow>.hbtn,.tdgrip{flex:none;min-width:38px;padding:4px}
+.tdgrip{min-height:48px;display:grid;place-items:center;color:var(--mute);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tdrow.drag{position:relative;z-index:2;box-shadow:0 8px 24px #0004}.tdrow.drag .tdgrip{cursor:grabbing}
 .tdrow bdi{min-width:0;overflow-wrap:anywhere}.tdrow.done bdi{color:var(--mute);text-decoration:line-through}
 .sec{font-size:18px;font-weight:600;margin:26px 4px 10px}
 .pager{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.pager::-webkit-scrollbar{display:none}
@@ -383,6 +386,7 @@ const ICONS={
  list:'<path d="M4 6.5l1.5 1.5L8 5M4 13l1.5 1.5L8 11.5M4 19.5L5.500 21 8 18M12 7h8M12 13.500h8M12 20h8"/>',
  stats:'<path d="M5 20v-9M12 20V4M19 20v-6"/>',
  todo:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 12.500l2.500 2.500 4.500-5.500"/>',
+ grip:'<path stroke-width="3" d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/>',
  manage:'<path d="M4 7h16M4 12h16M4 17h10"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  pen:'<path d="M4 20l1-4.500L16 4.500a2 2 0 0 1 3 0l.500.500a2 2 0 0 1 0 3L8.500 19z"/>',
@@ -406,6 +410,8 @@ const TX={
  newT:['Neue Aufgabe','New task','Yeni görev','Nouvelle tâche','Nueva tarea','مهمة جديدة'],
  addT:['Hinzufügen','Add','Ekle','Ajouter','Añadir','إضافة'],
  noTodo:['Keine offenen Aufgaben.','No open tasks.','Açık görev yok.','Aucune tâche en cours.','No hay tareas pendientes.','لا توجد مهام مفتوحة.'],
+ editT:['Aufgabe ändern','Edit task','Görevi düzenle','Modifier la tâche','Editar tarea','تعديل المهمة'],
+ moveA:['{n} verschieben','Move {n}','{n}: taşı','Déplacer {n}','Mover {n}','نقل {n}'],
  doneH:['Erledigt','Done','Tamamlananlar','Terminées','Hechas','المنجزة'],
  delT:['Die Aufgabe wird gelöscht. Das lässt sich nicht rückgängig machen.','The task will be deleted. This cannot be undone.','Görev silinecek. Bu işlem geri alınamaz.','La tâche sera supprimée. C’est irréversible.','La tarea se eliminará. No se puede deshacer.','ستُحذف المهمة. لا يمكن التراجع عن ذلك.'],
  overview:['Überblick','Overview','Özet','Aperçu','Resumen','نظرة عامة'],
@@ -1000,7 +1006,7 @@ function card(r){
 /* ---------- To-do: einmalige Aufgaben ---------- */
 let tdText=''; // angefangene Eingabe übersteht das Neuzeichnen
 function todoRow(x){
-  return `<div class="tdrow ${x.done?'done':''}"><button class="tdcheck" data-act="td-check" data-v="${x.id}" aria-pressed="${!!x.done}"><span class="tick">${x.done?ic('check'):''}</span><bdi>${esc(x.t)}</bdi></button><button class="hbtn" data-act="td-del" data-v="${x.id}" aria-label="${esc(T('delA',{n:x.t}))}">${ic('x')}</button></div>`;
+  return `<div class="tdrow ${x.done?'done':''}"><button class="tdcheck" data-act="td-check" data-v="${x.id}" aria-pressed="${!!x.done}"><span class="tick">${x.done?ic('check'):''}</span><bdi>${esc(x.t)}</bdi></button><button class="hbtn" data-act="td-edit" data-v="${x.id}" aria-label="${esc(T('change')+': '+x.t)}">${ic('pen')}</button><button class="hbtn" data-act="td-del" data-v="${x.id}" aria-label="${esc(T('delA',{n:x.t}))}">${ic('x')}</button>${x.done?'':`<button class="tdgrip" aria-label="${esc(T('moveA',{n:x.t}))}">${ic('grip')}</button>`}</div>`;
 }
 function todoView(){
   const open=S.todos.filter(x=>!x.done), fin=S.todos.filter(x=>x.done).sort((a,b)=>b.done-a.done);
@@ -1014,6 +1020,55 @@ function addTodo(){
   const t=$('td-in').value.trim();if(!t){$('td-in').focus();return}
   S.todos.push({id:uid(),t,done:0});tdText='';save();render();$('td-in').focus({preventScroll:true});
 }
+function openTodo(x){
+  target=x;
+  openSheet(`<h2>${T('editT')}</h2><input class="field" id="te-in" maxlength="200" dir="auto" autocomplete="off" enterkeyhint="done" aria-label="${T('editT')}" value="${esc(x.t)}">${two('data-act="td-save"')}`,'te-in');
+}
+function saveTodo(){
+  const t=$('te-in').value.trim();if(!t){$('te-in').focus();return}
+  target.t=t;save();closeSheet();render();
+}
+// Reihenfolge: am Griff ziehen. Verschoben werden die Nachbarn, die gezogene Zeile bleibt im Dokument, damit der Finger sie behält.
+let tdDrag=null;
+function orderTodos(ids){S.todos=[...ids.map(id=>S.todos.find(x=>x.id===id)),...S.todos.filter(x=>!ids.includes(x.id))].filter(Boolean);save();render()}
+const rowIds=list=>[...list.children].map(r=>r.querySelector('[data-v]').dataset.v);
+function dragMove(){
+  const d=tdDrag,row=d.row,y=d.y+$('scroll').scrollTop-d.start;
+  const mid=()=>d.top+y+row.offsetHeight/2;
+  let n;
+  while((n=row.previousElementSibling)&&mid()<n.offsetTop+n.offsetHeight/2)row.parentNode.insertBefore(n,row.nextSibling);
+  while((n=row.nextElementSibling)&&mid()>n.offsetTop+n.offsetHeight/2)row.parentNode.insertBefore(n,row);
+  row.style.transform=`translateY(${d.top+y-row.offsetTop}px)`;
+}
+// Am oberen und unteren Rand scrollt die Seite mit
+function dragScroll(){
+  if(!tdDrag)return;
+  const sc=$('scroll'),b=sc.getBoundingClientRect(),v=tdDrag.y<b.top+60?-8:tdDrag.y>b.bottom-60?8:0;
+  if(v&&tdDrag.moved){const a=sc.scrollTop;sc.scrollTop+=v;if(sc.scrollTop!==a)dragMove()}
+  requestAnimationFrame(dragScroll);
+}
+function dragEnd(){
+  const d=tdDrag;if(!d)return;tdDrag=null;
+  orderTodos(rowIds(d.row.parentNode));
+}
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.tdgrip');if(!g||tdDrag||e.button)return;
+  e.preventDefault();
+  const row=g.closest('.tdrow');
+  tdDrag={row,id:e.pointerId,y:e.clientY,start:e.clientY+$('scroll').scrollTop,top:row.offsetTop,moved:false};
+  try{g.setPointerCapture(e.pointerId)}catch(x){}
+  row.classList.add('drag');requestAnimationFrame(dragScroll);
+});
+document.addEventListener('pointermove',e=>{if(tdDrag&&e.pointerId===tdDrag.id){tdDrag.y=e.clientY;tdDrag.moved=true;dragMove()}});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(n,e=>{if(tdDrag&&e.pointerId===tdDrag.id)dragEnd()});
+// Tastatur: Pfeiltasten auf dem Griff
+document.addEventListener('keydown',e=>{
+  const g=e.target.closest&&e.target.closest('.tdgrip'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!g||!d)return;
+  e.preventDefault();
+  const row=g.closest('.tdrow'),ids=rowIds(row.parentNode),i=[...row.parentNode.children].indexOf(row),j=i+d;
+  if(j<0||j>=ids.length)return;
+  [ids[i],ids[j]]=[ids[j],ids[i]];orderTodos(ids);$('root').querySelectorAll('.tdgrip')[j].focus();
+});
 function removeTodo(id){S.todos=S.todos.filter(x=>x.id!==id);save();render();toast(T('deleted'))}
 
 /* ---------- Überblick ---------- */
@@ -1508,7 +1563,7 @@ document.addEventListener('touchstart',e=>{
   if(sw&&sw.on)swEnd(false);
   sw=null;if(!isIOS()||swBusy||e.touches.length!==1||!$('splash').hidden&&!$('splash').classList.contains('out'))return;
   const p=e.touches[0], side=p.clientX<=32?1:p.clientX>=innerWidth-32?-1:0;
-  if(!side||e.target.closest('.spec,.pager'))return;
+  if(!side||e.target.closest('.spec,.pager,.tdgrip'))return;
   const b=backStep();if(b&&!b.ask)sw={x:p.clientX,y:p.clientY,side,b,on:false,d:0,t:Date.now()};
 },{passive:true});
 function swMove(e){
@@ -1555,6 +1610,8 @@ const ACT={
   today:()=>{day=todayKey();render()},
   new:()=>{if(view!=='todo')return openForm(null);$('scroll').scrollTop=0;$('td-in').focus()},
   'td-add':addTodo,
+  'td-edit':v=>openTodo(S.todos.find(x=>x.id===v)),
+  'td-save':saveTodo,
   'td-check':v=>{const x=S.todos.find(x=>x.id===v);x.done=x.done?0:Date.now();save();render()},
   // Erledigtes verschwindet sofort, Offenes erst nach Rückfrage
   'td-del':v=>{const x=S.todos.find(x=>x.id===v);if(x.done)removeTodo(v);else confirmBox(T('delQ',{n:iso(x.t)}),T('delT'),T('del'),()=>removeTodo(v))},
@@ -1632,6 +1689,7 @@ document.addEventListener('keydown',e=>{
   const id=e.target.id;
   if(id==='a-in')saveAmount();
   else if(id==='td-in')addTodo();
+  else if(id==='te-in')saveTodo();
   else if(id==='r-in')ACT['save-name']();
   else if(id==='u-name')ACT.step1();
   else if(/^f-/.test(id))e.target.blur();
@@ -1674,6 +1732,7 @@ addEventListener('resize',strip);strip();setTimeout(strip,1500);
 /* Tageswechsel und ablaufende Notizen, auch wenn die App offen bleibt */
 let lastToday=todayKey();
 function tick(){
+  if(tdDrag)return; // nicht mitten im Ziehen neu zeichnen
   let c=purgeNotes();const t=todayKey();
   if(t!==lastToday){if(day===lastToday)day=t;lastToday=t;c=true}
   if(c){if(veil.classList.contains('show')||!S.onboarded||!S.user)dirty=true;else render()}
