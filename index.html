@@ -132,10 +132,10 @@ main{padding:18px 16px 0}
 .note small{display:block;color:var(--mute);font-size:13px}
 .empty{text-align:center;color:var(--mute);padding:36px 10px}
 .tdadd{display:flex;gap:8px;margin:12px 0}.tdadd .field{flex:1;min-width:0;background:var(--card)}.tdadd .btn{flex:none}
-.tdrow{display:flex;align-items:center;gap:4px;padding:4px 6px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tdrow{display:flex;align-items:center;padding:4px 6px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .tdrow .tdcheck{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:12px;padding:4px 6px;text-align:start}
 .tdrow .tick{border-color:var(--pri)}.tdrow.done .tick{background:var(--pri);color:var(--onpri)}
-.tdrow>.hbtn,.tdgrip{flex:none;min-width:38px;padding:4px}
+.tdrow>.hbtn,.tdgrip{flex:none;min-width:32px;padding:4px 0}
 .tdgrip{min-height:48px;display:grid;place-items:center;color:var(--mute);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tdrow.drag{position:relative;z-index:2;box-shadow:0 8px 24px #0004}.tdrow.drag .tdgrip{cursor:grabbing}
 .tdrow bdi{min-width:0;overflow-wrap:anywhere}.tdrow.done bdi{color:var(--mute);text-decoration:line-through}
@@ -1006,7 +1006,7 @@ function card(r){
 /* ---------- To-do: einmalige Aufgaben ---------- */
 let tdText=''; // angefangene Eingabe übersteht das Neuzeichnen
 function todoRow(x){
-  return `<div class="tdrow ${x.done?'done':''}"><button class="tdcheck" data-act="td-check" data-v="${x.id}" aria-pressed="${!!x.done}"><span class="tick">${x.done?ic('check'):''}</span><bdi>${esc(x.t)}</bdi></button><button class="hbtn" data-act="td-edit" data-v="${x.id}" aria-label="${esc(T('change')+': '+x.t)}">${ic('pen')}</button><button class="hbtn" data-act="td-del" data-v="${x.id}" aria-label="${esc(T('delA',{n:x.t}))}">${ic('x')}</button>${x.done?'':`<button class="tdgrip" aria-label="${esc(T('moveA',{n:x.t}))}">${ic('grip')}</button>`}</div>`;
+  return `<div class="tdrow ${x.done?'done':''}"><button class="tdcheck" data-act="td-check" data-v="${x.id}" aria-pressed="${!!x.done}"><span class="tick">${x.done?ic('check'):''}</span><bdi>${esc(x.t)}</bdi></button>${x.done?'':`<button class="hbtn" data-act="td-edit" data-v="${x.id}" aria-label="${esc(T('change')+': '+x.t)}">${ic('pen')}</button>`}<button class="hbtn" data-act="td-del" data-v="${x.id}" aria-label="${esc(T('delA',{n:x.t}))}">${ic('x')}</button>${x.done?'':`<button class="tdgrip" aria-label="${esc(T('moveA',{n:x.t}))}">${ic('grip')}</button>`}</div>`;
 }
 function todoView(){
   const open=S.todos.filter(x=>!x.done), fin=S.todos.filter(x=>x.done).sort((a,b)=>b.done-a.done);
